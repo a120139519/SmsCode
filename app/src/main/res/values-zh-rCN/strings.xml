@@ -288,4 +288,18 @@
     <string name="web_identifier_not_found_prompt">页面上没有与短信相同的网页识别码，未填入验证码，请确认网页真伪</string>
     <string name="web_identifier_select_failed_prompt">未能选中网页识别码，因此没有填入验证码</string>
     <string name="web_identifier_input_failed_prompt">已选中网页识别码，但未能填入验证码，请手动输入</string>
+    <string name="auto_input_remembered_prompt">已记住这个输入框，下次会自动填入</string>
+    <string name="pref_remembered_inputs_title">记住的输入框</string>
+    <string name="pref_remembered_inputs_none">还没有。找不到输入框时，自己填一次就会记住</string>
+    <string name="pref_remembered_inputs_summary">已记住 %d 个，点一下可以全部清除</string>
+    <string name="clear_remembered_inputs_prompt">清除后，这些页面需要再自己填一次才会记住。</string>
+    <string name="rule_generate">从这条短信生成规则</string>
+    <string name="rule_generate_sms_empty">请先粘贴一条短信</string>
+    <string name="rule_generate_no_code">这条短信里找不到像验证码的内容</string>
+    <string name="rule_generate_choose_code">哪一段是验证码？</string>
+    <string name="rule_generate_choose_identifier">哪一段是要在网页选的识别码？</string>
+    <string name="rule_generate_no_identifier">没有识别码</string>
+    <string name="rule_generate_done">规则已生成，请确认下方结果后再保存</string>
+    <string name="rule_generate_company_needed">请再填上“用来认出短信的文字”，例如银行名称</string>
+    <string name="rule_generate_failed">没办法自动生成，请自己填写“验证码前面的文字”</string>
 </resources>

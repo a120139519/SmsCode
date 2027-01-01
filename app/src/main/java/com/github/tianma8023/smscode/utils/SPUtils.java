@@ -1,5 +1,6 @@
 package com.github.tianma8023.smscode.utils;
 
+import android.text.TextUtils;
 import android.content.Context;
 
 import com.github.tianma8023.smscode.R;
@@ -9,6 +10,10 @@ import com.github.tianma8023.smscode.constant.SmsCodeConst;
 import static com.github.tianma8023.smscode.constant.PrefConst.CLEAR_CLIPBOARD;
 import static com.github.tianma8023.smscode.constant.PrefConst.CLEAR_CLIPBOARD_DEFAULT;
 
+import java.util.Arrays;
+import java.util.LinkedHashSet;
+import java.util.Set;
+
 /**
  * Shared preferences utils only for this App.
  */
@@ -17,10 +22,6 @@ public class SPUtils {
     private static final String FIRST_RUN_SINCE_V1 = "first_run_v1";
     // 是否已经对MIUI的"通知类短信"权限进行提示了
     private static final String SERVICE_SMS_PROMPT_SHOWN = "service_sms_prompt_shown";
-    private static final String LAST_SMS_DATE = "last_sms_date";
-    private static final String LAST_SMS_SENDER = "last_sms_sender";
-    // 本地的版本号
-    private static final String LOCAL_VERSION_CODE = "local_version_code";
 
 
     private SPUtils() {
@@ -50,34 +51,6 @@ public class SPUtils {
      */
     public static void setServiceSmsPromptShown(Context context, boolean shown) {
         PreferenceUtils.putBoolean(context, SERVICE_SMS_PROMPT_SHOWN, shown);
-    }
-
-    /**
-     * 记录上次SMS的Sender
-     */
-    public static void setLastSmsSender(Context context, String lastSender) {
-        PreferenceUtils.putString(context, LAST_SMS_SENDER, lastSender);
-    }
-
-    /**
-     * 获取上次SMS的Sender
-     */
-    public static String getLastSmsSender(Context context) {
-        return PreferenceUtils.getString(context, LAST_SMS_SENDER, "");
-    }
-
-    /**
-     * 设置上次SMS的Date
-     */
-    public static void setLastSmsDate(Context context, long lastSendDate) {
-        PreferenceUtils.putLong(context, LAST_SMS_DATE, lastSendDate);
-    }
-
-    /**
-     * 获取上次SMS的Date
-     */
-    public static long getLastSmsDate(Context context) {
-        return PreferenceUtils.getLong(context, LAST_SMS_DATE, -1L);
     }
 
     /**
@@ -121,6 +94,28 @@ public class SPUtils {
     }
 
     /**
+     * 用户指明过的验证码输入框，越新的越后面
+     */
+    public static Set<String> getRememberedInputs(Context context) {
+        String value = PreferenceUtils.getString(context, PrefConst.REMEMBERED_INPUTS, "");
+        return value.isEmpty() ? new LinkedHashSet<>() : new LinkedHashSet<>(Arrays.asList(value.split(",")));
+    }
+
+    public static void rememberInput(Context context, String key) {
+        Set<String> inputs = getRememberedInputs(context);
+        inputs.remove(key);
+        inputs.add(key);
+        if (inputs.size() > PrefConst.MAX_REMEMBERED_INPUTS_COUNT) {
+            inputs.remove(inputs.iterator().next());
+        }
+        PreferenceUtils.putString(context, PrefConst.REMEMBERED_INPUTS, TextUtils.join(",", inputs));
+    }
+
+    public static void clearRememberedInputs(Context context) {
+        PreferenceUtils.putString(context, PrefConst.REMEMBERED_INPUTS, "");
+    }
+
+    /**
      * 获取对焦模式
      */
     public static String getFocusMode(Context context) {
@@ -155,22 +150,6 @@ public class SPUtils {
      */
     public static void setCurrentThemeIndex(Context context, int curIndex) {
         PreferenceUtils.putInt(context, PrefConst.CURRENT_THEME_INDEX, curIndex);
-    }
-
-    /**
-     * 获取本地记录的版本号
-     */
-    public static int getLocalVersionCode(Context context) {
-        // 如果不存在,则默认返回2,即v1.0.1版本
-        return PreferenceUtils.getInt(context,
-                LOCAL_VERSION_CODE, 2);
-    }
-
-    /**
-     * 设置当前版本号
-     */
-    public static void setLocalVersionCode(Context context, int versionCode) {
-        PreferenceUtils.putInt(context, LOCAL_VERSION_CODE, versionCode);
     }
 
     /**

@@ -61,13 +61,6 @@ public class SmsCodeUtils {
     }
 
     /**
-     * 解析文本中的验证码并返回，如果不存在返回空字符
-     */
-    public static String parseSmsCodeIfExists(Context context, String content) {
-        return parseSmsCode(context, DBManager.get(context).queryAllSmsCodeRules(), content);
-    }
-
-    /**
      * 依次使用给定的自定义规则和默认规则解析验证码，如果不存在返回空字符
      */
     public static String parseSmsCode(Context context, List<SmsCodeRule> rules, String content) {
@@ -76,14 +69,6 @@ public class SmsCodeUtils {
             result = parseByDefaultRule(context, SmsRuleParser.stripWebIdentifier(rules, content));
         }
         return result;
-    }
-
-    /**
-     * 解析短信中的网页识别码，返回值见 {@link WebIdentifierParser#parse(String)}
-     */
-    public static String parseWebIdentifier(Context context, String content) {
-        return SmsRuleParser.parseWebIdentifier(
-                DBManager.get(context).queryAllSmsCodeRules(), content);
     }
 
     /**

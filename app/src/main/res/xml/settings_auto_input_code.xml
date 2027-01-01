@@ -27,6 +27,12 @@
             android:dependency="@string/pref_enable_auto_input_code"
             android:defaultValue="@string/focus_mode_manual" />
 
+        <Preference
+            android:icon="@drawable/ic_input"
+            android:key="@string/pref_remembered_inputs_entry"
+            android:title="@string/pref_remembered_inputs_title"
+            android:dependency="@string/pref_enable_auto_input_code"/>
+
         <SwitchPreference
             android:icon="@drawable/ic_clear"
             android:key="@string/pref_clear_clipboard"

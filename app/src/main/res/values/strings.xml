@@ -313,4 +313,18 @@
     <string name="web_identifier_not_found_prompt">No option on this page matches the web identifier in the SMS. Nothing was filled in; check that the page is genuine.</string>
     <string name="web_identifier_select_failed_prompt">The web identifier could not be selected, so the code was not filled in.</string>
     <string name="web_identifier_input_failed_prompt">The web identifier is selected, but the code could not be filled in. Please enter it yourself.</string>
+    <string name="auto_input_remembered_prompt">Input box remembered. It will be filled automatically next time</string>
+    <string name="pref_remembered_inputs_title">Remembered input boxes</string>
+    <string name="pref_remembered_inputs_none">None yet. If no input box is found, type the code once to remember it</string>
+    <string name="pref_remembered_inputs_summary">%d remembered. Tap to clear all</string>
+    <string name="clear_remembered_inputs_prompt">You will need to type the code once more on those pages.</string>
+    <string name="rule_generate">Create rule from this SMS</string>
+    <string name="rule_generate_sms_empty">Paste an SMS first</string>
+    <string name="rule_generate_no_code">Nothing in this SMS looks like a code</string>
+    <string name="rule_generate_choose_code">Which one is the SMS code?</string>
+    <string name="rule_generate_choose_identifier">Which one is the identifier to select on the web page?</string>
+    <string name="rule_generate_no_identifier">No identifier</string>
+    <string name="rule_generate_done">Rule created. Check the result below before saving</string>
+    <string name="rule_generate_company_needed">Also fill in the text that identifies the SMS, such as the bank name</string>
+    <string name="rule_generate_failed">Could not create a rule. Fill in the text before the code yourself</string>
 </resources>

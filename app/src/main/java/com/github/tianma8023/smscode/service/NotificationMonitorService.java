@@ -1,16 +1,12 @@
 package com.github.tianma8023.smscode.service;
 
 import android.app.Notification;
-import android.content.BroadcastReceiver;
-import android.content.Context;
-import android.content.Intent;
-import android.content.IntentFilter;
+import android.os.SystemClock;
 import android.provider.Telephony;
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
 import android.text.TextUtils;
 
-import com.github.tianma8023.smscode.BuildConfig;
 import com.github.tianma8023.smscode.entity.SmsMsg;
 import com.github.tianma8023.smscode.utils.XLog;
 
@@ -19,39 +15,34 @@ import com.github.tianma8023.smscode.utils.XLog;
  */
 public class NotificationMonitorService extends NotificationListenerService {
 
-    public static final String ACTION_BLOCK_SMS_NOTIFICATION = BuildConfig.APPLICATION_ID + "action.BLOCK_SMS_NOTIFICATION";
+    /** 短信应用可能稍后才发出通知，在这段时间内都要拦截 */
+    private static final long BLOCK_TIMEOUT = 10000;
+    private static final long MAX_TIME_DIFF = 3000;
 
-    public static final String EXTRA_KEY_SMS_MSG = "extra_key_sms_msg";
+    private static volatile NotificationMonitorService sInstance;
 
-    private class NotificationControllerReceiver extends BroadcastReceiver {
+    private SmsMsg mSmsMsg;
+    private long mBlockDeadline;
 
-        @Override
-        public void onReceive(Context context, Intent intent) {
-            String action = intent.getAction();
-            XLog.d("NotificationReceiver received: {}", action);
-            if (ACTION_BLOCK_SMS_NOTIFICATION.equals(action)) {
-                mSmsMsg = intent.getParcelableExtra(EXTRA_KEY_SMS_MSG);
-                performCancelNotification();
-            }
+    /**
+     * 拦截指定短信的通知，没有开启通知使用权时不做任何事
+     */
+    public static void blockSmsNotification(SmsMsg smsMsg) {
+        NotificationMonitorService service = sInstance;
+        if (service != null) {
+            service.block(smsMsg);
         }
     }
 
-    private NotificationControllerReceiver mControllerReceiver;
-
-    private SmsMsg mSmsMsg;
+    private synchronized void block(SmsMsg smsMsg) {
+        mSmsMsg = smsMsg;
+        mBlockDeadline = SystemClock.elapsedRealtime() + BLOCK_TIMEOUT;
+        performCancelNotification();
+    }
 
     @Override
     public void onListenerConnected() {
-        init();
-    }
-
-    private void init() {
-        if (mControllerReceiver == null) {
-            mControllerReceiver = new NotificationControllerReceiver();
-            IntentFilter intentFilter = new IntentFilter();
-            intentFilter.addAction(ACTION_BLOCK_SMS_NOTIFICATION);
-            registerReceiver(mControllerReceiver, intentFilter);
-        }
+        sInstance = this;
     }
 
     @Override
@@ -65,9 +56,7 @@ public class NotificationMonitorService extends NotificationListenerService {
 
     @Override
     public void onListenerDisconnected() {
-        if (mControllerReceiver != null) {
-            unregisterReceiver(mControllerReceiver);
-        }
+        sInstance = null;
     }
 
     /**
@@ -75,6 +64,10 @@ public class NotificationMonitorService extends NotificationListenerService {
      */
     private synchronized void performCancelNotification() {
         if (mSmsMsg == null) {
+            return;
+        }
+        if (SystemClock.elapsedRealtime() > mBlockDeadline) {
+            mSmsMsg = null;
             return;
         }
 
@@ -97,17 +90,17 @@ public class NotificationMonitorService extends NotificationListenerService {
             return;
         }
         for (StatusBarNotification sbn : sbnArr) {
-            if (defaultSmsPkg.equals(sbn.getPackageName())) {
+            // 同一发件人以前的通知不算
+            if (defaultSmsPkg.equals(sbn.getPackageName())
+                    && sbn.getPostTime() > mSmsMsg.getDate() - MAX_TIME_DIFF) {
                 Notification notification = sbn.getNotification();
 
                 CharSequence title = notification.extras.getCharSequence(Notification.EXTRA_TITLE);
                 CharSequence text = notification.extras.getCharSequence(Notification.EXTRA_TEXT);
 
-
-                XLog.d("Notification title = {}, text = {}", title, text);
                 boolean hit = false;
 
-                if (title != null && title.toString().contains(sender)) {
+                if (title != null && !TextUtils.isEmpty(sender) && title.toString().contains(sender)) {
                     hit = true;
                 } else if (text != null && (text.equals(smsBody) || text.toString().contains(smsCode))) {
                     hit = true;
@@ -115,11 +108,11 @@ public class NotificationMonitorService extends NotificationListenerService {
 
                 if (hit) {
                     cancelNotification(sbn.getKey());
+                    mSmsMsg = null;
                     XLog.i("Block sms notification succeed");
                     break;
                 }
             }
         }
-        mSmsMsg = null;
     }
 }

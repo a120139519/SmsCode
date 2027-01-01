@@ -48,33 +48,10 @@
 # logback-android end
 # ===============================
 
-# ==========================
-# Umeng analyze proguard start
-
--keepclassmembers class * {
-   public <init> (org.json.JSONObject);
-}
-
 -keepclassmembers enum * {
     public static **[] values();
     public static ** valueOf(java.lang.String);
 }
-
--keep class com.umeng.** {*;}
-
-# Umeng analyze proguard end
-# ==========================
-
-# ==========================
-# bugly proguard start
-
--dontwarn com.tencent.bugly.**
--keep public class com.tencent.bugly.** {
-    *;
-}
-
-# bugly proguard end
-# ==========================
 
 # ==========================
 # event bus proguard start

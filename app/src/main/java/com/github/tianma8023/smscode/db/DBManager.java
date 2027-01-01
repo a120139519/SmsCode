@@ -133,14 +133,24 @@ public class DBManager {
         addEntity(SmsMsg.class, smsMsg);
     }
 
-    public void addSmsMsgList(List<SmsMsg> smsMsgList) {
-        addEntities(SmsMsg.class, smsMsgList);
-    }
-
     public List<SmsMsg> queryAllSmsMsg() {
         return mDaoSession.queryBuilder(SmsMsg.class)
                 .orderDesc(SmsMsgDao.Properties.Date)
                 .list();
+    }
+
+    /**
+     * 只保留最新的若干条记录
+     */
+    public void removeOutdatedSmsMsg(int maxCount) {
+        List<SmsMsg> outdated = mDaoSession.queryBuilder(SmsMsg.class)
+                .orderDesc(SmsMsgDao.Properties.Date)
+                .offset(maxCount)
+                .limit(1000)
+                .list();
+        if (!outdated.isEmpty()) {
+            removeSmsMsgList(outdated);
+        }
     }
 
     public void removeSmsMsgList(List<SmsMsg> smsMsgList) {

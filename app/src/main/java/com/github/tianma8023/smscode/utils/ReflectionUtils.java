@@ -40,21 +40,6 @@ public final class ReflectionUtils {
         return field;
     }
 
-    public static Object getFieldValue(Field field, Object object) {
-        try {
-            return field.get(object);
-        } catch (IllegalAccessException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    public static void setFieldValue(Field field, Object object, Object value) {
-        try {
-            field.set(object, value);
-        } catch (IllegalAccessException e) {
-            throw new RuntimeException(e);
-        }
-    }
 
     public static Method getDeclaredMethod(Class<?> cls, String methodName, Class<?>... paramTypes) {
         Method method;

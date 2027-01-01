@@ -29,6 +29,7 @@ import com.github.tianma8023.smscode.constant.Const;
 import com.github.tianma8023.smscode.constant.PrefConst;
 import com.github.tianma8023.smscode.preference.ResetEditPreference;
 import com.github.tianma8023.smscode.preference.ResetEditPreferenceDialogFragCompat;
+import com.github.tianma8023.smscode.db.DBManager;
 import com.github.tianma8023.smscode.utils.AppOpsUtils;
 import com.github.tianma8023.smscode.utils.ClipboardUtils;
 import com.github.tianma8023.smscode.utils.PackageUtils;
@@ -422,7 +423,8 @@ public class SettingsFragment extends BasePreferenceFragment implements Preferen
             if (TextUtils.isEmpty(mMsgBody)) {
                 msg.obj = "";
             } else {
-                msg.obj = SmsCodeUtils.parseSmsCodeIfExists(mContext, mMsgBody);
+                msg.obj = SmsCodeUtils.parseSmsCode(mContext,
+                        DBManager.get(mContext).queryAllSmsCodeRules(), mMsgBody);
             }
             mHandler.sendMessage(msg);
         }

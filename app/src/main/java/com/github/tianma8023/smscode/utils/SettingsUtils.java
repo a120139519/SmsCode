@@ -27,14 +27,6 @@ public class SettingsUtils {
         return Settings.Secure.getString(context.getContentResolver(), key);
     }
 
-    /**
-     * Get system default SMS app package
-     * @return default SMS app package
-     */
-    public static String getDefaultSmsAppPackage(Context context) {
-        String key  = "sms_default_application";
-        return Settings.Secure.getString(context.getContentResolver(), key);
-    }
 
     /**
      * Check notification listener enabled or not.
