@@ -484,28 +484,31 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
      */
     private boolean tryToAutoInputWithWebIdentifier(CodeInputFinder finder, String smsCode,
                                                    String webIdentifier, int taskId) {
-        if (WebIdentifierParser.UNKNOWN.equals(webIdentifier)) {
-            showPrompt(R.string.web_identifier_unknown_prompt);
-            addRecord(Result.IDENTIFIER_UNKNOWN, "", "");
-            return false;
-        }
-
+        boolean unknown = WebIdentifierParser.UNKNOWN.equals(webIdentifier);
         WebIdentifierMatcher.Match<AccessibilityPageNode> match = null;
         long start = SystemClock.uptimeMillis();
         long optionsShownTime = 0;
+        boolean pageSeen = false;
         while (taskId == mLatestTaskId.get()) {
             List<AccessibilityPageNode> page = readPage();
-            match = WebIdentifierMatcher.match(page, webIdentifier);
+            match = unknown ? null : WebIdentifierMatcher.match(page, webIdentifier);
             if (match != null) {
                 break;
             }
             long now = SystemClock.uptimeMillis();
-            if (!WebIdentifierMatcher.hasRadioButton(page)) {
+            boolean optionsShown = WebIdentifierMatcher.hasOptions(page);
+            pageSeen |= optionsShown || finder.isCandidatePage(page);
+            if (unknown && pageSeen) {
+                showPrompt(R.string.web_identifier_unknown_prompt);
+                addRecord(Result.IDENTIFIER_UNKNOWN);
+                return false;
+            }
+            if (!optionsShown) {
                 optionsShownTime = 0;
             } else if (optionsShownTime == 0) {
                 optionsShownTime = now;
             }
-            // 页面已有选项却不相符时尽快提醒；页面还没打开时多等一会
+            // 页面已有选项却不相符时不再等；页面还没打开时多等一会
             if (optionsShownTime != 0 && now - optionsShownTime > WEB_IDENTIFIER_MISMATCH_TIMEOUT
                     || now - start > PAGE_TIMEOUT) {
                 break;
@@ -516,12 +519,18 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
             return false;
         }
         if (match == null) {
+            if (!pageSeen) {
+                // 手机上一直没有出现验证页面，多半是在电脑等其他设备上使用，不打扰用户
+                XLog.i("No verification page found");
+                addRecord(Result.NO_PAGE, "", "");
+                return false;
+            }
             XLog.i("No option is identical to the web identifier");
-            showPrompt(R.string.web_identifier_not_found_prompt);
             if (optionsShownTime != 0) {
                 addRecord(Result.IDENTIFIER_NOT_FOUND);
             } else {
-                addRecord(Result.NO_PAGE, "", "");
+                // 页面已经离开，现在看的可能是无关的页面
+                addRecord(Result.IDENTIFIER_NOT_FOUND, "", "");
             }
             return false;
         }

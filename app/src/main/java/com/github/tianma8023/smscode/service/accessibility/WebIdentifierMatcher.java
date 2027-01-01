@@ -23,6 +23,10 @@ class WebIdentifierMatcher {
 
     private static final Pattern IDENTIFIER_LIKE = Pattern.compile("[A-Za-z0-9]{2,12}");
 
+    private static final Pattern CODE_LIKE = Pattern.compile("[A-Z0-9]{2,12}");
+    private static final Pattern PAGE_SIGN = Pattern.compile(
+            "(?:識別|识别|辨識|辨识|核對|核对|驗證|验证|認證|认证)|identif|verif", Pattern.CASE_INSENSITIVE);
+
     private WebIdentifierMatcher() {
     }
 
@@ -46,13 +50,19 @@ class WebIdentifierMatcher {
         return new Match<>(nodes.get(optionIndex), nodes.subList(optionIndex + 1, nodes.size()));
     }
 
-    static <T extends PageNode> boolean hasRadioButton(List<T> nodes) {
-        for (T node : nodes) {
-            if (node.isRadioButton()) {
-                return true;
-            }
+    /**
+     * 页面上有没有可能是识别码的选项。只有单选按钮时，也可能是无关的设置页面，所以还要有其他迹象。
+     */
+    static <T extends PageNode> boolean hasOptions(List<T> nodes) {
+        boolean hasRadio = false;
+        boolean hasSign = false;
+        for (int i = 0; i < nodes.size(); i++) {
+            T node = nodes.get(i);
+            hasRadio |= node.isRadioButton();
+            hasSign |= node.isEditable() || PAGE_SIGN.matcher(node.getLabel()).find()
+                    || node.isRadioButton() && CODE_LIKE.matcher(optionLabel(nodes, i)).matches();
         }
-        return false;
+        return hasRadio && hasSign;
     }
 
     private static <T extends PageNode> String optionLabel(List<T> nodes, int radioIndex) {

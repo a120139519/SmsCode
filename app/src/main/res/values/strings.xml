@@ -166,6 +166,7 @@
     <string name="foreground_notification_title">Parsing SMS message……</string>
     <string name="channel_name_smscode_notification">SMS code notifications</string>
     <string name="code_notification_content">SMS code: %s</string>
+    <string name="code_notification_identifier">"  Identifier: %s"</string>
     <!-- SMS parsing notification end -->
 
     <!-- FAQ -->
@@ -310,7 +311,6 @@
     <!-- faq end -->
     <string name="web_identifier_alert_title">SMS code needs your attention</string>
     <string name="web_identifier_unknown_prompt">The web identifier in this SMS could not be read. Nothing was filled in; please check it yourself.</string>
-    <string name="web_identifier_not_found_prompt">No option on this page matches the web identifier in the SMS. Nothing was filled in; check that the page is genuine.</string>
     <string name="web_identifier_select_failed_prompt">The web identifier could not be selected, so the code was not filled in.</string>
     <string name="web_identifier_input_failed_prompt">The web identifier is selected, but the code could not be filled in. Please enter it yourself.</string>
     <string name="auto_input_remembered_prompt">Input box remembered. It will be filled automatically next time</string>
@@ -354,7 +354,7 @@
     <string name="fill_help_filled">If the wrong box was filled, type the code into the right one within 30 seconds. That box will be used from then on.</string>
     <string name="fill_help_learned">Any box that had to be remembered on this page is now saved and will be used first next time.</string>
     <string name="fill_help_copied">This site is set to copy only. You can change it back in site settings.</string>
-    <string name="fill_help_no_page">No page that could be filled was seen within 30 seconds of the code arriving.</string>
+    <string name="fill_help_no_page">No page that could be filled was seen within 30 seconds of the code arriving. This is normal if you used the code on a computer or another device.</string>
     <string name="fill_help_no_input">Type the code once and the app will remember that box. If it still fails, set this site to fill only the box you tap.</string>
     <string name="fill_help_identifier">For safety, the code is not filled unless the identifier is confirmed and selected. Check that the page is genuine, then select and type it yourself.</string>
     <string name="fill_help_service_off">Turn on this app in the system accessibility settings.</string>

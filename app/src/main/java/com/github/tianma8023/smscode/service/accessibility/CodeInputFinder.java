@@ -89,7 +89,16 @@ class CodeInputFinder {
 
     /** 页面上有没有可能要填的输入框，用来决定是否提醒用户 */
     <T extends PageNode> boolean isCandidatePage(List<T> nodes) {
-        return !isCodeShown(nodes) && isVerifyPage(nodes) && !editableNodes(nodes).isEmpty();
+        if (isCodeShown(nodes) || !isVerifyPage(nodes)) {
+            return false;
+        }
+        for (T node : editableNodes(nodes)) {
+            // 搜索、留言、手机号等输入框不会是要填的
+            if (canFillUnlabelled(nodes, node)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

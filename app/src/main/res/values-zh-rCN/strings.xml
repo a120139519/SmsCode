@@ -164,6 +164,7 @@
     <string name="foreground_notification_title">短信解析中……</string>
     <string name="channel_name_smscode_notification">验证码通知</string>
     <string name="code_notification_content">验证码：%s</string>
+    <string name="code_notification_identifier">"　识别码：%s"</string>
     <!-- SMS parsing notification end -->
 
     <!-- FAQ -->
@@ -285,7 +286,6 @@
     <!-- ignore battery optimization end -->
     <string name="web_identifier_alert_title">验证码需要您处理</string>
     <string name="web_identifier_unknown_prompt">无法读取短信中的网页识别码，未填入验证码，请自行核对</string>
-    <string name="web_identifier_not_found_prompt">页面上没有与短信相同的网页识别码，未填入验证码，请确认网页真伪</string>
     <string name="web_identifier_select_failed_prompt">未能选中网页识别码，因此没有填入验证码</string>
     <string name="web_identifier_input_failed_prompt">已选中网页识别码，但未能填入验证码，请手动输入</string>
     <string name="auto_input_remembered_prompt">已记住这个输入框，下次会自动填入</string>
@@ -329,7 +329,7 @@
     <string name="fill_help_filled">如果填错位置，请在 30 秒内把验证码输入到正确的输入框，之后就会改填那里。</string>
     <string name="fill_help_learned">这个页面需要记住的输入框已经记住，下次会优先填入。</string>
     <string name="fill_help_copied">您把这个网站设为“不填入，只复制”。可以在网站设置里改回自动。</string>
-    <string name="fill_help_no_page">收到验证码后的 30 秒内，没有看到可以填入的验证页面。</string>
+    <string name="fill_help_no_page">收到验证码后的 30 秒内，这部手机没有出现验证页面。如果您是在电脑或其他设备上使用，这是正常的，不需要处理。</string>
     <string name="fill_help_no_input">请自己输入一次验证码，应用会记住那个输入框。如果仍然失败，可以把这个网站改为“只填我点选的输入框”。</string>
     <string name="fill_help_identifier">为了安全，识别码没有确认相同并选中时，不会填入验证码。请先核对网页真伪，再自行选择并输入。</string>
     <string name="fill_help_service_off">请到系统的无障碍设置开启本应用的服务。</string>

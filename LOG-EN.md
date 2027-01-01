@@ -1,4 +1,8 @@
 # Update Logs
+- 27.01.01 v1.10.1
+  1. Optimize: No alert when no verification page appears on the phone, e.g. the code is used on a computer. It is only logged in the fill history
+  2. Change: A mismatched web identifier is still not filled, but no longer shows an alert
+  3. Optimize: Show the web identifier in the code notification
 - 27.01.01 v1.10.0
   1. New: Read codes from Gmail, Outlook and other email notifications
   2. New: Fill history with the reason of each success or failure, without codes

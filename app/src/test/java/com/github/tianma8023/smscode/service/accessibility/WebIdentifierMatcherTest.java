@@ -47,4 +47,18 @@ public class WebIdentifierMatcherTest {
     public void rejectsLabelsPlacedBeforeRadios() {
         assertNull(match("QWER", text("ASDF"), radio(""), text("QWER"), radio(""), input()));
     }
+
+    @Test
+    public void unrelatedRadioButtonsAreNotOptions() {
+        org.junit.Assert.assertFalse(WebIdentifierMatcher.hasOptions(java.util.Arrays.asList(
+                TestNode.text("主題"), TestNode.radio("淺色"), TestNode.radio("深色"))));
+        org.junit.Assert.assertFalse(WebIdentifierMatcher.hasOptions(java.util.Arrays.asList(
+                TestNode.text("網頁識別碼"), TestNode.input())));
+        org.junit.Assert.assertTrue(WebIdentifierMatcher.hasOptions(java.util.Arrays.asList(
+                TestNode.radio("ASDF"), TestNode.radio("ZXCV"))));
+        org.junit.Assert.assertTrue(WebIdentifierMatcher.hasOptions(java.util.Arrays.asList(
+                TestNode.radio(""), TestNode.text("ASDF"))));
+        org.junit.Assert.assertTrue(WebIdentifierMatcher.hasOptions(java.util.Arrays.asList(
+                TestNode.radio("選項一"), TestNode.input())));
+    }
 }

@@ -388,6 +388,12 @@ public class SmsCodeHandleService extends Service {
         String smsCode = smsMsg.getSmsCode();
         String title = TextUtils.isEmpty(company) ? smsMsg.getSender() : company;
         String content = getString(R.string.code_notification_content, smsCode);
+        // 在电脑上验证时，方便用户对照网页上的识别码
+        String identifier = SmsRuleParser.parseWebIdentifier(
+                DBManager.get(this).queryAllSmsCodeRules(), smsMsg.getBody());
+        if (!TextUtils.isEmpty(identifier)) {
+            content += getString(R.string.code_notification_identifier, identifier);
+        }
 
         int notificationId = smsMsg.hashCode();
 

@@ -140,4 +140,15 @@ public class CodeInputFinderTest {
         org.junit.Assert.assertEquals(java.util.Collections.singletonList(labelled), finder.find(java.util.Arrays.asList(
                 TestNode.input("卡號"), labelled), false, false));
     }
+
+    @Test
+    public void unrelatedInputsDoNotPrompt() {
+        CodeInputFinder finder = new CodeInputFinder(java.util.regex.Pattern.compile("驗證碼"), "654321");
+        TestNode page = TestNode.text("如何完成驗證");
+        org.junit.Assert.assertFalse(finder.isCandidatePage(java.util.Arrays.asList(page, TestNode.input("搜尋"))));
+        org.junit.Assert.assertFalse(finder.isCandidatePage(java.util.Arrays.asList(page, TestNode.input("輸入訊息"))));
+        org.junit.Assert.assertFalse(finder.isCandidatePage(java.util.Arrays.asList(
+                page, TestNode.input("內容").value("寫到一半"))));
+        org.junit.Assert.assertTrue(finder.isCandidatePage(java.util.Arrays.asList(page, TestNode.input("代號"))));
+    }
 }

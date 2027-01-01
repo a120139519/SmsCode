@@ -164,6 +164,7 @@
     <string name="foreground_notification_title">簡訊分析中……</string>
     <string name="channel_name_smscode_notification">驗證碼通知</string>
     <string name="code_notification_content">驗證碼：%s</string>
+    <string name="code_notification_identifier">"　識別碼：%s"</string>
     <!-- SMS parsing notification end -->
 
     <!-- FAQ -->
@@ -308,7 +309,6 @@
     <!-- faq end -->
     <string name="web_identifier_alert_title">驗證碼需要您處理</string>
     <string name="web_identifier_unknown_prompt">無法讀取簡訊中的網頁識別碼，未填入驗證碼，請自行核對</string>
-    <string name="web_identifier_not_found_prompt">頁面上沒有與簡訊相同的網頁識別碼，未填入驗證碼，請確認網頁真偽</string>
     <string name="web_identifier_select_failed_prompt">未能選取網頁識別碼，因此沒有填入驗證碼</string>
     <string name="web_identifier_input_failed_prompt">已選取網頁識別碼，但未能填入驗證碼，請手動輸入</string>
     <string name="auto_input_remembered_prompt">已記住這個輸入框，下次會自動填入</string>
@@ -352,7 +352,7 @@
     <string name="fill_help_filled">如果填錯位置，請在 30 秒內把驗證碼輸入到正確的輸入框，之後就會改填那裡。</string>
     <string name="fill_help_learned">這個頁面需要記住的輸入框已經記住，下次會優先填入。</string>
     <string name="fill_help_copied">您把這個網站設為「不填入，只複製」。可以在網站設定裡改回自動。</string>
-    <string name="fill_help_no_page">收到驗證碼後的 30 秒內，沒有看到可以填入的驗證頁面。</string>
+    <string name="fill_help_no_page">收到驗證碼後的 30 秒內，這支手機沒有出現驗證頁面。如果您是在電腦或其他裝置上使用，這是正常的，不需要處理。</string>
     <string name="fill_help_no_input">請自己輸入一次驗證碼，應用程式會記住那個輸入框。如果仍然失敗，可以把這個網站改為「只填我點選的輸入框」。</string>
     <string name="fill_help_identifier">為了安全，識別碼沒有確認相同並選取時，不會填入驗證碼。請先核對網頁真偽，再自行選取並輸入。</string>
     <string name="fill_help_service_off">請到系統的無障礙設定開啟本應用程式的服務。</string>
