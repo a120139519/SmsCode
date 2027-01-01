@@ -66,7 +66,7 @@ public class SmsCodeUtils {
     public static String parseSmsCodeIfExists(Context context, String content) {
         String result = parseByCustomRules(context, content);
         if (TextUtils.isEmpty(result)) {
-            result = parseByDefaultRule(context, content);
+            result = parseByDefaultRule(context, WebIdentifierParser.strip(content));
         }
         return result;
     }

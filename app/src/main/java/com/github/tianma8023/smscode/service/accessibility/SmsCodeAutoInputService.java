@@ -7,6 +7,7 @@ import android.content.IntentFilter;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.text.TextUtils;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
@@ -21,6 +22,7 @@ import com.github.tianma8023.smscode.utils.ClipboardUtils;
 import com.github.tianma8023.smscode.utils.SPUtils;
 import com.github.tianma8023.smscode.utils.ShellUtils;
 import com.github.tianma8023.smscode.utils.SmsCodeUtils;
+import com.github.tianma8023.smscode.utils.WebIdentifierParser;
 import com.github.tianma8023.smscode.utils.XLog;
 
 import java.util.ArrayList;
@@ -28,6 +30,7 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import androidx.annotation.RequiresApi;
 
@@ -41,7 +44,17 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
 
     public static final String EXTRA_KEY_SMS_CODE = "extra_key_sms_code";
 
+    /** 短信中的网页识别码，短信没有提到时为 null */
+    public static final String EXTRA_KEY_WEB_IDENTIFIER = "extra_key_web_identifier";
+
     private static final int AUTO_INPUT_MAX_TRY_TIMES = 3;
+
+    private static final int WEB_IDENTIFIER_POLL_INTERVAL = 300;
+    private static final int WEB_IDENTIFIER_FIND_TIMEOUT = 6000;
+    private static final int WEB_IDENTIFIER_SELECT_TIMEOUT = 3000;
+
+    /** 每收到一条新验证码就加一，使仍在等待页面的旧任务停止 */
+    private final AtomicInteger mLatestTaskId = new AtomicInteger();
 
     private Handler mInnerHandler;
 
@@ -55,7 +68,9 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
                 String smsCode = intent.getStringExtra(EXTRA_KEY_SMS_CODE);
 //                autoInputSmsCode(smsCode);
                 ExecutorService threadPool = Executors.newSingleThreadExecutor();
-                threadPool.execute(new AutoInputTask(smsCode));
+                String webIdentifier = intent.getStringExtra(EXTRA_KEY_WEB_IDENTIFIER);
+                threadPool.execute(new AutoInputTask(smsCode, webIdentifier,
+                        mLatestTaskId.incrementAndGet()));
             } else if (ACTION_STOP_AUTO_INPUT.equals(action)) {
                 String accessSvcName = AccessibilityUtils.getServiceName(SmsCodeAutoInputService.class);
                 // 用root的方式关闭无障碍服务
@@ -99,8 +114,10 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
         super.onDestroy();
     }
 
-    private void autoInputSmsCode(String smsCode) {
-        boolean success = tryToAutoInputSMSCode(smsCode);
+    private void autoInputSmsCode(String smsCode, String webIdentifier, int taskId) {
+        boolean success = webIdentifier == null
+                ? tryToAutoInputSMSCode(smsCode)
+                : tryToAutoInputWithWebIdentifier(smsCode, webIdentifier, taskId);
 
         if (success) {
             XLog.i("Auto input succeed");
@@ -159,6 +176,97 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
             }
         }
         return success;
+    }
+
+    /**
+     * 选中页面上与短信相同的网页识别码，确认选中后才填入验证码。
+     * 不提交页面，由用户自己核对并提交。
+     *
+     * @return 成功输入则返回true，否则返回false
+     */
+    private boolean tryToAutoInputWithWebIdentifier(String smsCode, String webIdentifier, int taskId) {
+        if (WebIdentifierParser.UNKNOWN.equals(webIdentifier)) {
+            showPrompt(R.string.web_identifier_unknown_prompt);
+            return false;
+        }
+
+        WebIdentifierMatcher.Match<AccessibilityPageNode> match = null;
+        long deadline = SystemClock.uptimeMillis() + WEB_IDENTIFIER_FIND_TIMEOUT;
+        while (taskId == mLatestTaskId.get()) {
+            match = WebIdentifierMatcher.match(readPage(), webIdentifier);
+            if (match != null || SystemClock.uptimeMillis() > deadline) {
+                break;
+            }
+            sleep(WEB_IDENTIFIER_POLL_INTERVAL);
+        }
+        if (taskId != mLatestTaskId.get()) {
+            return false;
+        }
+        if (match == null) {
+            XLog.i("No option is identical to the web identifier");
+            showPrompt(R.string.web_identifier_not_found_prompt);
+            return false;
+        }
+
+        if (!match.option.isChecked()) {
+            match.option.getNodeInfo().performAction(AccessibilityNodeInfo.ACTION_CLICK);
+        }
+
+        // 重新读取页面，确认识别码仍然相同并且已选中
+        deadline = SystemClock.uptimeMillis() + WEB_IDENTIFIER_SELECT_TIMEOUT;
+        while (taskId == mLatestTaskId.get()) {
+            match = WebIdentifierMatcher.match(readPage(), webIdentifier);
+            if (match != null && match.option.isChecked() && match.input != null) {
+                if (inputText(match.input.getNodeInfo(), smsCode)) {
+                    return true;
+                }
+            }
+            if (SystemClock.uptimeMillis() > deadline) {
+                boolean selected = match != null && match.option.isChecked();
+                XLog.i("Web identifier selected: {}, but SMS code is not filled", selected);
+                showPrompt(selected ? R.string.web_identifier_input_failed_prompt
+                        : R.string.web_identifier_select_failed_prompt);
+                return false;
+            }
+            sleep(WEB_IDENTIFIER_POLL_INTERVAL);
+        }
+        return false;
+    }
+
+    private List<AccessibilityPageNode> readPage() {
+        List<AccessibilityPageNode> nodes = new ArrayList<>();
+        try {
+            AccessibilityNodeInfo root = getRootInActiveWindow();
+            if (root != null && collectPageNodes(root, nodes)) {
+                return nodes;
+            }
+        } catch (Exception e) {
+            XLog.e("Error occurs in readPage()", e);
+        }
+        return new ArrayList<>();
+    }
+
+    /**
+     * 按页面顺序收集节点。逐个刷新节点，以免读到系统缓存的旧状态。
+     *
+     * @return 读取期间页面发生变化则返回false
+     */
+    private boolean collectPageNodes(AccessibilityNodeInfo nodeInfo, List<AccessibilityPageNode> nodes) {
+        if (!nodeInfo.refresh()) {
+            return false;
+        }
+        nodes.add(new AccessibilityPageNode(this, nodeInfo));
+        for (int i = 0; i < nodeInfo.getChildCount(); i++) {
+            AccessibilityNodeInfo child = nodeInfo.getChild(i);
+            if (child != null && !collectPageNodes(child, nodes)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void showPrompt(int textId) {
+        mInnerHandler.post(() -> Toast.makeText(this, textId, Toast.LENGTH_LONG).show());
     }
 
     /**
@@ -384,14 +492,19 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
 
         private String mSmsCode;
 
-        AutoInputTask(String smsCode) {
+        private String mWebIdentifier;
+        private int mTaskId;
+
+        AutoInputTask(String smsCode, String webIdentifier, int taskId) {
             mSmsCode = smsCode;
+            mWebIdentifier = webIdentifier;
+            mTaskId = taskId;
         }
 
         @Override
         public void run() {
             Looper.prepare();
-            autoInputSmsCode(mSmsCode);
+            autoInputSmsCode(mSmsCode, mWebIdentifier, mTaskId);
             Looper.loop();
         }
     }

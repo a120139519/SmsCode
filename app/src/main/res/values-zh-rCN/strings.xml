@@ -273,4 +273,8 @@
     <string name="ignore_battery_optimization_manually">请手动设置忽略电源优化</string>
     <string name="ignore_battery_optimization_settings_failed">跳转到电池优化失败，请手动设置</string>
     <!-- ignore battery optimization end -->
+    <string name="web_identifier_unknown_prompt">无法读取短信中的网页识别码，未填入验证码，请自行核对</string>
+    <string name="web_identifier_not_found_prompt">页面上没有与短信相同的网页识别码，未填入验证码，请确认网页真伪</string>
+    <string name="web_identifier_select_failed_prompt">未能选中网页识别码，因此没有填入验证码</string>
+    <string name="web_identifier_input_failed_prompt">已选中网页识别码，但未能填入验证码，请手动输入</string>
 </resources>

@@ -37,6 +37,7 @@ import com.github.tianma8023.smscode.utils.SPUtils;
 import com.github.tianma8023.smscode.utils.ShellUtils;
 import com.github.tianma8023.smscode.utils.SmsCodeUtils;
 import com.github.tianma8023.smscode.utils.StringUtils;
+import com.github.tianma8023.smscode.utils.WebIdentifierParser;
 import com.github.tianma8023.smscode.utils.XLog;
 
 import java.util.ArrayList;
@@ -189,8 +190,9 @@ public class SmsCodeHandleService extends Service {
             mAutoInputMode = SPUtils.getAutoInputMode(this);
 
             if (PrefConst.AUTO_INPUT_MODE_ROOT.equals(mAutoInputMode)
-                    && PrefConst.FOCUS_MODE_AUTO.equals(mFocusMode)) {
-                // Root mode + Auto Focus Mode
+                    && (PrefConst.FOCUS_MODE_AUTO.equals(mFocusMode)
+                    || WebIdentifierParser.parse(msgBody) != null)) {
+                // Root mode + Auto Focus Mode, or the web identifier must be checked on the page
                 workerHandler.sendEmptyMessage(MSG_ENABLE_ACCESSIBILITY_SERVICE);
             }
         }
@@ -299,7 +301,7 @@ public class SmsCodeHandleService extends Service {
                 }
                 case MSG_AUTO_INPUT_CODE: {
                     SmsMsg smsMsg = (SmsMsg) msg.obj;
-                    handleAutoInputCode(smsMsg.getSmsCode());
+                    handleAutoInputCode(smsMsg.getSmsCode(), WebIdentifierParser.parse(smsMsg.getBody()));
                     break;
                 }
                 case MSG_CLEAR_CLIPBOARD: {
@@ -347,8 +349,10 @@ public class SmsCodeHandleService extends Service {
         ClipboardUtils.copyToClipboard(this, smsCode);
     }
 
-    private void handleAutoInputCode(String smsCode) {
-        if (PrefConst.AUTO_INPUT_MODE_ROOT.equals(mAutoInputMode)
+    private void handleAutoInputCode(String smsCode, String webIdentifier) {
+        // 有网页识别码时必须先核对页面，不能直接输入
+        if (webIdentifier == null
+                && PrefConst.AUTO_INPUT_MODE_ROOT.equals(mAutoInputMode)
                 && PrefConst.FOCUS_MODE_MANUAL.equals(mFocusMode)) {
             // focus mode: manual focus
             // input mode: root mode
@@ -364,6 +368,8 @@ public class SmsCodeHandleService extends Service {
             // start auto input
             Intent intent = new Intent(SmsCodeAutoInputService.ACTION_START_AUTO_INPUT);
             intent.putExtra(SmsCodeAutoInputService.EXTRA_KEY_SMS_CODE, smsCode);
+            intent.putExtra(SmsCodeAutoInputService.EXTRA_KEY_WEB_IDENTIFIER, webIdentifier);
+            intent.setPackage(getPackageName());
             sendBroadcast(intent);
         }
     }

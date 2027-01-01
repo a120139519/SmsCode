@@ -55,20 +55,21 @@ public abstract class BaseAccessibilityService extends AccessibilityService {
      *
      * @param nodeInfo nodeInfo
      * @param text text
+     * @return 系统是否接受了输入操作
      */
-    public void inputText(AccessibilityNodeInfo nodeInfo, CharSequence text) {
+    public boolean inputText(AccessibilityNodeInfo nodeInfo, CharSequence text) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             Bundle args = new Bundle();
             args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text);
-            nodeInfo.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args);
+            return nodeInfo.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args);
         } else {
             ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
             if (cm == null)
-                return;
+                return false;
             ClipData clipData = ClipData.newPlainText("label", text);
             cm.setPrimaryClip(clipData);
             nodeInfo.performAction(AccessibilityNodeInfo.ACTION_FOCUS);
-            nodeInfo.performAction(AccessibilityNodeInfo.ACTION_PASTE);
+            return nodeInfo.performAction(AccessibilityNodeInfo.ACTION_PASTE);
         }
     }
 
