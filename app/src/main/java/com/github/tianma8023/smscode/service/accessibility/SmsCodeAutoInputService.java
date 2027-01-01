@@ -19,10 +19,8 @@ import com.github.tianma8023.smscode.BuildConfig;
 import com.github.tianma8023.smscode.R;
 import com.github.tianma8023.smscode.constant.NotificationConst;
 import com.github.tianma8023.smscode.constant.PrefConst;
-import com.github.tianma8023.smscode.utils.AccessibilityUtils;
 import com.github.tianma8023.smscode.utils.ClipboardUtils;
 import com.github.tianma8023.smscode.utils.SPUtils;
-import com.github.tianma8023.smscode.utils.ShellUtils;
 import com.github.tianma8023.smscode.utils.SmsCodeUtils;
 import com.github.tianma8023.smscode.utils.WebIdentifierParser;
 import com.github.tianma8023.smscode.utils.XLog;
@@ -43,7 +41,6 @@ import androidx.core.content.ContextCompat;
 public class SmsCodeAutoInputService extends BaseAccessibilityService {
 
     public static final String ACTION_START_AUTO_INPUT = BuildConfig.APPLICATION_ID + "action.START_AUTO_INPUT";
-    public static final String ACTION_STOP_AUTO_INPUT = BuildConfig.APPLICATION_ID + "action.STOP_AUTO_INPUT";
 
     public static final String EXTRA_KEY_SMS_CODE = "extra_key_sms_code";
 
@@ -83,11 +80,6 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
                 String webIdentifier = intent.getStringExtra(EXTRA_KEY_WEB_IDENTIFIER);
                 threadPool.execute(new AutoInputTask(smsCode, webIdentifier,
                         mLatestTaskId.incrementAndGet()));
-            } else if (ACTION_STOP_AUTO_INPUT.equals(action)) {
-                String accessSvcName = AccessibilityUtils.getServiceName(SmsCodeAutoInputService.class);
-                // 用root的方式关闭无障碍服务
-                boolean disabled = ShellUtils.disableAccessibilityService(accessSvcName);
-                XLog.d("Accessibility disabled by Root: {}", disabled);
             }
         }
     }
@@ -105,7 +97,6 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
             mControllerReceiver = new AutoInputControllerReceiver();
             IntentFilter intentFilter = new IntentFilter();
             intentFilter.addAction(ACTION_START_AUTO_INPUT);
-            intentFilter.addAction(ACTION_STOP_AUTO_INPUT);
             registerReceiver(mControllerReceiver, intentFilter);
         }
 
@@ -137,13 +128,6 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
                     && SPUtils.shouldClearClipboard(this)) {
                 ClipboardUtils.clearClipboard(this);
             }
-        }
-
-        String autoInputMode = SPUtils.getAutoInputMode(this);
-        if (PrefConst.AUTO_INPUT_MODE_ROOT.equals(autoInputMode)) {
-            Intent stopAutoInput = new Intent();
-            stopAutoInput.setAction(ACTION_STOP_AUTO_INPUT);
-            sendBroadcast(stopAutoInput);
         }
     }
 

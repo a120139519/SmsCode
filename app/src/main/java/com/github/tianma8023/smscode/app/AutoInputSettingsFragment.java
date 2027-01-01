@@ -3,22 +3,18 @@ package com.github.tianma8023.smscode.app;
 import android.content.Context;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.widget.Toast;
 
 import com.afollestad.materialdialogs.MaterialDialog;
 import com.github.tianma8023.smscode.R;
 import com.github.tianma8023.smscode.app.base.BasePreferenceFragment;
 import com.github.tianma8023.smscode.service.accessibility.SmsCodeAutoInputService;
 import com.github.tianma8023.smscode.utils.AccessibilityUtils;
-import com.github.tianma8023.smscode.utils.ShellUtils;
 
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.SwitchPreference;
 
-import static com.github.tianma8023.smscode.constant.PrefConst.AUTO_INPUT_MODE;
-import static com.github.tianma8023.smscode.constant.PrefConst.AUTO_INPUT_MODE_ACCESSIBILITY;
-import static com.github.tianma8023.smscode.constant.PrefConst.AUTO_INPUT_MODE_ROOT;
+import static com.github.tianma8023.smscode.constant.PrefConst.ACCESSIBILITY_SERVICE;
 import static com.github.tianma8023.smscode.constant.PrefConst.ENABLE_AUTO_INPUT_CODE;
 import static com.github.tianma8023.smscode.constant.PrefConst.FOCUS_MODE;
 
@@ -26,8 +22,7 @@ public class AutoInputSettingsFragment extends BasePreferenceFragment implements
 
     private Context mContext;
 
-    private ListPreference mAutoInputModePref;
-    private String mAutoInputMode;
+    private Preference mAccessibilityPref;
 
     private String mFocusMode;
 
@@ -44,18 +39,24 @@ public class AutoInputSettingsFragment extends BasePreferenceFragment implements
         SwitchPreference autoInputEnablePref = findPreference(ENABLE_AUTO_INPUT_CODE);
         autoInputEnablePref.setOnPreferenceChangeListener(this);
 
-        mAutoInputModePref = findPreference(AUTO_INPUT_MODE);
-        mAutoInputModePref.setOnPreferenceChangeListener(this);
-        mAutoInputMode = mAutoInputModePref.getValue();
+        mAccessibilityPref = findPreference(ACCESSIBILITY_SERVICE);
+        mAccessibilityPref.setOnPreferenceClickListener(preference -> {
+            AccessibilityUtils.gotoAccessibility(mContext);
+            return true;
+        });
 
         ListPreference focusModePref = findPreference(FOCUS_MODE);
         focusModePref.setOnPreferenceChangeListener(this);
         mFocusMode = focusModePref.getValue();
 
-
-        refreshEnableAutoInputPreference(autoInputEnablePref.isChecked());
-        refreshAutoInputModePreference(mAutoInputMode);
         refreshFocusModePreference(focusModePref, focusModePref.getValue());
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        // 从系统设置返回时更新状态
+        refreshAccessibilityPreference();
     }
 
     @Override
@@ -63,20 +64,10 @@ public class AutoInputSettingsFragment extends BasePreferenceFragment implements
         String key = preference.getKey();
         switch (key) {
             case ENABLE_AUTO_INPUT_CODE:
-                refreshEnableAutoInputPreference((Boolean) newValue);
-                break;
-            case AUTO_INPUT_MODE: {
-                if (!newValue.equals(mAutoInputMode)) {
-                    mAutoInputMode = (String) newValue;
-                    refreshAutoInputModePreference(mAutoInputMode);
-                    if (AUTO_INPUT_MODE_ROOT.equals(mAutoInputMode)) {
-                        showRootModePrompt();
-                    } else if (AUTO_INPUT_MODE_ACCESSIBILITY.equals(mAutoInputMode)) {
-                        showAccessibilityModePrompt();
-                    }
+                if ((Boolean) newValue) {
+                    showAccessibilityPrompt();
                 }
                 break;
-            }
             case FOCUS_MODE: {
                 if (!newValue.equals(mFocusMode)) {
                     mFocusMode = (String) newValue;
@@ -90,11 +81,8 @@ public class AutoInputSettingsFragment extends BasePreferenceFragment implements
         return true;
     }
 
-    private void showAccessibilityModePrompt() {
-        String serviceId = AccessibilityUtils.getServiceId(SmsCodeAutoInputService.class);
-        boolean accessibilityEnabled = AccessibilityUtils.checkAccessibilityEnabled(getActivity(), serviceId);
-
-        if (!accessibilityEnabled) {
+    private void showAccessibilityPrompt() {
+        if (!isAccessibilityEnabled()) {
             new MaterialDialog.Builder(mContext)
                     .title(R.string.open_auto_input_accessibility)
                     .content(R.string.open_auto_input_accessibility_prompt)
@@ -104,34 +92,14 @@ public class AutoInputSettingsFragment extends BasePreferenceFragment implements
         }
     }
 
-    private void showRootModePrompt() {
-        new MaterialDialog.Builder(mContext)
-                .title(R.string.acquire_root_permission)
-                .content(R.string.acquire_root_permission_prompt)
-                .positiveText(R.string.okay)
-                .onPositive((dialog, which) -> ShellUtils.checkRootPermission())
-                .show();
+    private boolean isAccessibilityEnabled() {
+        return AccessibilityUtils.checkAccessibilityEnabled(mContext,
+                AccessibilityUtils.getServiceId(SmsCodeAutoInputService.class));
     }
 
-    private void refreshEnableAutoInputPreference(boolean autoInputEnabled) {
-        if (autoInputEnabled && TextUtils.isEmpty(mAutoInputModePref.getValue())) {
-            Toast.makeText(getActivity(), R.string.pref_auto_input_mode_summary_default, Toast.LENGTH_SHORT).show();
-            onDisplayPreferenceDialog(mAutoInputModePref);
-        }
-    }
-
-    private void refreshAutoInputModePreference(String newValue) {
-        if (TextUtils.isEmpty(newValue)) {
-            mAutoInputModePref.setSummary(R.string.pref_auto_input_mode_summary_default);
-            return;
-        }
-        CharSequence[] entries = mAutoInputModePref.getEntries();
-        int index = mAutoInputModePref.findIndexOfValue(newValue);
-        try {
-            mAutoInputModePref.setSummary(entries[index]);
-        } catch (Exception e) {
-            // ignore
-        }
+    private void refreshAccessibilityPreference() {
+        mAccessibilityPref.setSummary(isAccessibilityEnabled()
+                ? R.string.pref_accessibility_enabled : R.string.pref_accessibility_disabled);
     }
 
     private void refreshFocusModePreference(ListPreference focusModePref, String newValue) {

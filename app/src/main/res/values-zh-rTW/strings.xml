@@ -109,8 +109,6 @@
     <string name="open_auto_input_accessibility">打開無障礙服務</string>
     <string name="open_auto_input_accessibility_prompt">需要打開無障礙服務啟用自動輸入。\n\n注意：在一些第三方Rom上，無障礙服務會被系統自動關閉，所以此選項可能無效。</string>
     <string name="go_to_open">去打開</string>
-    <string name="acquire_root_permission">獲取Root權限</string>
-    <string name="acquire_root_permission_prompt">需要獲取Root權限啟用自動輸入</string>
     <string name="pref_clear_clipboard_title">清除剪切板</string>
     <string name="pref_clear_clipboard_summary">自動輸入成功后清除剪切板</string>
     <!-- preferences auto-input SMS code end -->
@@ -136,10 +134,9 @@
     <!-- alipay packet end -->
 
     <!-- Auto input mode -->
-    <string name="pref_auto_input_mode_title">自動輸入模式</string>
-    <string name="pref_auto_input_mode_summary_default">請選擇自動輸入模式</string>
-    <string name="pref_auto_input_mode_accessibility">無障礙服務模式</string>
-    <string name="pref_auto_input_mode_root">Root模式</string>
+    <string name="pref_accessibility_service_title">無障礙服務</string>
+    <string name="pref_accessibility_enabled">已開啟，可以自動填入</string>
+    <string name="pref_accessibility_disabled">未開啟，點此前往開啟，否則無法自動填入</string>
     <!-- Auto input mode end -->
 
     <!-- Focus Mode -->
@@ -176,12 +173,9 @@
     <!-- FAQ end -->
 
     <!-- app ops write sms -->
-    <string name="write_sms_appops_prompt_content">自Android 4.4起，非默認簡訊應用修改簡訊的權限得到限制。除了授予寫簡訊的權限外，還需要修改AppOps的設置給予 WRITE_SMS 權限。\n\n有兩種設定方式：\n1. 通過 ROOT 方式授予，詳情點擊下方的\"ROOT授予\"即可。\n\n2. 通過 ADB 命令方式修改，詳情點擊下方的\"查看ADB設置幫助\"，設置完畢後需重新打開該開關選項。\n\n如果應用此開關後並不生效，則此選項並不適用於您當前的ROM。</string>
+    <string name="write_sms_appops_prompt_content">自Android 4.4起，非預設簡訊應用程式修改簡訊的權限受到限制。除了授予寫簡訊的權限外，還需要用 ADB 命令修改 AppOps 的設定，給予 WRITE_SMS 權限。\n\n點擊下方的「查看ADB設置幫助」了解做法，設定完畢後需重新打開該開關選項。\n\n如果應用此開關後並不生效，則此選項並不適用於您目前的ROM。</string>
     <string name="extra_permission_request_prompt_title">額外權限請求聲明</string>
     <string name="view_adb_setting_help">查看ADB設置幫助</string>
-    <string name="granted_by_root">Root授予</string>
-    <string name="granted_appops_by_root_failed">Root授予 AppOps WRITE_SMS 權限失敗</string>
-    <string name="granted_appops_by_root_succeed">Root授予 AppOps WRITE_SMS 權限成功</string>
     <string name="relevant_permission_already_granted">已授予相關權限</string>
     <!-- app ops write sms end -->
 
@@ -293,7 +287,7 @@
     <!-- faq -->
     <string-array name="question_list">
         <item>這個產品的理念是什麼？</item>
-        <item>自動輸入的原理是什麼？無障礙模式和Root模式的差別在哪裡呢？</item>
+        <item>自動輸入的原理是什麼？</item>
         <item>簡訊監聽的標準模式和兼容模式有什麼區別？如何選取？</item>
         <item>此App需要在背景執行嗎？會占用多少資源呢？</item>
         <item>App無效該怎麼辦？</item>
@@ -303,7 +297,7 @@
     </string-array>
     <string-array name="answer_list">
         <item>便捷生活，不做毒瘤，綠色Android，不忘初心。</item>
-        <item>收到驗證碼後，尋找當前介面的驗證碼輸入框，然後自動輸入。\n\n無障礙模式打開後，系統會在背景持續運行這項服務。\n\nRoot模式是透過Root的方式動態開啟/關閉無障礙服務，在分析驗證碼時打開，自動輸入完畢後關閉。\n\n個人推薦使用Root模式。</item>
+        <item>收到驗證碼後，透過無障礙服務尋找目前畫面的驗證碼輸入框，然後自動填入。\n\n需要手動開啟自動輸入的無障礙服務，系統會讓它在背景持續運行。</item>
         <item>標準模式：僅透過廣播監聽的方式來監聽簡訊。\n\n兼容模式：即透過廣播監聽，又透過簡訊數據庫監聽的方式來監聽簡訊。兼容模式需要常駐背景，如果需要開機自啟動則請授予權限。\n\n如果標準模式能正常運作，則不推薦兼容模式。</item>
         <item>此App使用了三項服務。\n\n一項用來解析簡訊中的驗證碼，在接收到簡訊時開啟，並在分析完畢後關閉，基本上不占用資源。\n\n一項用來自動輸入(無障礙服務)。\n\n一項用來監聽簡訊數據庫變化，在兼容模式下用到，需要常駐背景。</item>
         <item>1. 在驗證碼簡訊測試功能先測試一下內容是否能被正確分析。\n\n2. 因為使用到相關服務及推播，建議將此App加入應用控制類程式(黑閾、綠色守護等)的白名單中。\n\n3. 檢查App的組件（廣播接收器、服務、內容提供者）是否被組件控制類軟體（Blocker、寫輪眼等）禁用。\m\m4.檢查本App是否已套用電池效能最佳化設定，如果在請取消套用（原理已說明，其實不耗電）。\n\n5. 檢查是否已經打開驗證碼保護開關（華為，OPPO等ROM存在此機制），或者是否已授予"通知類簡訊"權限（如MIUI）。\n\n 6. 請聯繫開發者，並回報相關問題。</item>

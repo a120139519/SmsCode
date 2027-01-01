@@ -22,10 +22,6 @@ public class SPUtils {
     // 本地的版本号
     private static final String LOCAL_VERSION_CODE = "local_version_code";
 
-    private static final String KEY_AUTO_INPUT_MODE_ACCESSIBILITY = "pref_auto_input_mode_accessibility";
-    private static final boolean KEY_AUTO_INPUT_MODE_ACCESSIBILITY_DEFAULT = false;
-    private static final String KEY_AUTO_INPUT_MODE_ROOT = "pref_auto_input_mode_root";
-    private static final boolean KEY_AUTO_INPUT_MODE_ROOT_DEFAULT = false;
 
     private SPUtils() {
 
@@ -106,38 +102,6 @@ public class SPUtils {
     public static boolean autoInputCodeEnabled(Context context) {
         return PreferenceUtils.getBoolean(context,
                 PrefConst.ENABLE_AUTO_INPUT_CODE, PrefConst.ENABLE_AUTO_INPUT_CODE_DEFAULT);
-    }
-
-    /**
-     * 自动输入模式是否是root模式(仅用于兼容之前版本)
-     */
-    public static boolean isAutoInputRootMode(Context context) {
-        return PreferenceUtils.getBoolean(context,
-                KEY_AUTO_INPUT_MODE_ROOT, KEY_AUTO_INPUT_MODE_ROOT_DEFAULT);
-    }
-
-    /**
-     * 自动输入模式是否是无障碍模式(仅用于兼容之前版本)
-     */
-    public static boolean isAutoInputAccessibilityMode(Context context) {
-        return PreferenceUtils.getBoolean(context,
-                KEY_AUTO_INPUT_MODE_ACCESSIBILITY, KEY_AUTO_INPUT_MODE_ACCESSIBILITY_DEFAULT);
-    }
-
-    /**
-     * 设置自动输入模式
-     */
-    public static void setAutoInputMode(Context context, String autoInputMode) {
-        PreferenceUtils.putString(context,
-                PrefConst.AUTO_INPUT_MODE, autoInputMode);
-    }
-
-    /**
-     * 获取自动输入模式
-     */
-    public static String getAutoInputMode(Context context) {
-        return PreferenceUtils.getString(context,
-                PrefConst.AUTO_INPUT_MODE, PrefConst.AUTO_INPUT_MODE_DEFAULT);
     }
 
     /**

@@ -72,20 +72,4 @@ public class AccessibilityUtils {
         }
         return serviceClzName;
     }
-
-    /**
-     * 获取无障碍服务的名称
-     *
-     * @param serviceClz accessibility service class
-     * @return accessibility service name
-     */
-    public static String getServiceName(Class<? extends AccessibilityService> serviceClz) {
-        // eg.
-        // serviceClassName = com.github.tianma8023.smscode.service.accessibility.SmsCodeAutoInputService
-        // packageName = com.github.tianma8023.smscode
-        // accessibility service id : ${packageName}/${serviceClassName}
-        String packageName = BuildConfig.APPLICATION_ID;
-        String serviceClzName = serviceClz.getName();
-        return packageName + '/' + serviceClzName;
-    }
 }

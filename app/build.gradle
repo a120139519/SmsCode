@@ -119,9 +119,6 @@ dependencies {
     // Material Dialogs
     implementation 'com.afollestad.material-dialogs:core:0.9.6.0'
 
-    // Android Shell
-    implementation 'com.jaredrummler:android-shell:1.0.0'
-
     // umeng analyze
 //    implementation 'com.umeng.sdk:common:latest.integration'
 //    implementation 'com.umeng.sdk:analytics:latest.integration'
