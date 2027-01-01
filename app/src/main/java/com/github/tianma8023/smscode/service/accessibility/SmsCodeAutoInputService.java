@@ -65,6 +65,8 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
     /** 每收到一条新验证码就加一，使仍在等待页面的旧任务停止 */
     private final AtomicInteger mLatestTaskId = new AtomicInteger();
 
+    private final ExecutorService mExecutor = Executors.newSingleThreadExecutor();
+
     private Handler mInnerHandler;
 
     private class AutoInputControllerReceiver extends BroadcastReceiver {
@@ -75,11 +77,9 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
             XLog.d("AutoInputReceiver received: {}", action);
             if (ACTION_START_AUTO_INPUT.equals(action)) {
                 String smsCode = intent.getStringExtra(EXTRA_KEY_SMS_CODE);
-//                autoInputSmsCode(smsCode);
-                ExecutorService threadPool = Executors.newSingleThreadExecutor();
                 String webIdentifier = intent.getStringExtra(EXTRA_KEY_WEB_IDENTIFIER);
-                threadPool.execute(new AutoInputTask(smsCode, webIdentifier,
-                        mLatestTaskId.incrementAndGet()));
+                int taskId = mLatestTaskId.incrementAndGet();
+                mExecutor.execute(() -> autoInputSmsCode(smsCode, webIdentifier, taskId));
             }
         }
     }
@@ -114,6 +114,9 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
         if (mControllerReceiver != null) {
             unregisterReceiver(mControllerReceiver);
         }
+        // 让仍在等待页面的任务停止
+        mLatestTaskId.incrementAndGet();
+        mExecutor.shutdown();
         super.onDestroy();
     }
 
@@ -354,27 +357,6 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
             TimeUnit.MILLISECONDS.sleep(milliSeconds);
         } catch (InterruptedException e) {
             e.printStackTrace();
-        }
-    }
-
-    private class AutoInputTask implements Runnable {
-
-        private String mSmsCode;
-
-        private String mWebIdentifier;
-        private int mTaskId;
-
-        AutoInputTask(String smsCode, String webIdentifier, int taskId) {
-            mSmsCode = smsCode;
-            mWebIdentifier = webIdentifier;
-            mTaskId = taskId;
-        }
-
-        @Override
-        public void run() {
-            Looper.prepare();
-            autoInputSmsCode(mSmsCode, mWebIdentifier, mTaskId);
-            Looper.loop();
         }
     }
 }

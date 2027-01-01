@@ -375,6 +375,7 @@ public class RuleEditFragment extends Fragment {
             SmsCodeRule template = TemplateRuleManager.loadTemplate(mActivity);
             XEventBus.post(new Event.TemplateLoadEvent(template));
         });
+        singleThreadPool.shutdown();
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
@@ -396,6 +397,7 @@ public class RuleEditFragment extends Fragment {
             boolean result = TemplateRuleManager.saveTemplate(mActivity, template);
             XEventBus.post(new Event.TemplateSaveEvent(result));
         });
+        singleThreadPool.shutdown();
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
