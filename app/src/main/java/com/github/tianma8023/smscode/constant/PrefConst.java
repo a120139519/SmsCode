@@ -65,8 +65,13 @@ public interface PrefConst {
     boolean ENABLE_AUTO_INPUT_CODE_DEFAULT = false;
     String ACCESSIBILITY_SERVICE = "pref_accessibility_service";
 
-    String REMEMBERED_INPUTS = "pref_remembered_inputs";
-    int MAX_REMEMBERED_INPUTS_COUNT = 100;
+    String FILL_RECORDS = "pref_fill_records";
+    String FILL_SITES = "pref_fill_sites";
+
+    String READ_EMAIL_CODE = "pref_read_email_code";
+    boolean READ_EMAIL_CODE_DEFAULT = false;
+    // 系统隐藏了 Email 通知内容，之后成功读到时清除
+    String EMAIL_HIDDEN = "pref_email_hidden";
 
     String FOCUS_MODE = "pref_focus_mode";
     String FOCUS_MODE_AUTO = "focus_mode_auto";

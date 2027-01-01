@@ -23,6 +23,14 @@
             android:title="@string/pref_listen_mode_title"/>
 
         <SwitchPreference
+            android:defaultValue="false"
+            android:dependency="@string/pref_enable"
+            android:icon="@drawable/ic_notification"
+            android:key="@string/pref_read_email_code"
+            android:summary="@string/pref_read_email_code_summary"
+            android:title="@string/pref_read_email_code_title"/>
+
+        <SwitchPreference
             android:defaultValue="true"
             android:dependency="@string/pref_enable"
             android:icon="@drawable/ic_toast"

@@ -289,10 +289,6 @@
     <string name="web_identifier_select_failed_prompt">未能选中网页识别码，因此没有填入验证码</string>
     <string name="web_identifier_input_failed_prompt">已选中网页识别码，但未能填入验证码，请手动输入</string>
     <string name="auto_input_remembered_prompt">已记住这个输入框，下次会自动填入</string>
-    <string name="pref_remembered_inputs_title">记住的输入框</string>
-    <string name="pref_remembered_inputs_none">还没有。找不到输入框时，自己填一次就会记住</string>
-    <string name="pref_remembered_inputs_summary">已记住 %d 个，点一下可以全部清除</string>
-    <string name="clear_remembered_inputs_prompt">清除后，这些页面需要再自己填一次才会记住。</string>
     <string name="rule_generate">从这条短信生成规则</string>
     <string name="rule_generate_sms_empty">请先粘贴一条短信</string>
     <string name="rule_generate_no_code">这条短信里找不到像验证码的内容</string>
@@ -302,4 +298,50 @@
     <string name="rule_generate_done">规则已生成，请确认下方结果后再保存</string>
     <string name="rule_generate_company_needed">请再填上“用来认出短信的文字”，例如银行名称</string>
     <string name="rule_generate_failed">没办法自动生成，请自己填写“验证码前面的文字”</string>
+    <string name="auto_input_corrected_prompt">已修正，下次会填入您刚才用的输入框</string>
+    <string name="auto_input_copied_prompt">这个网站设为不填入，验证码已复制</string>
+    <string name="clear_all">全部清除</string>
+    <string name="fill_sites_title">网站与应用</string>
+    <string name="fill_sites_summary">查看记住的网域，并选择以后要怎么填</string>
+    <string name="fill_sites_empty">还没有记录。收到验证码并打开验证页面后，网域会出现在这里。</string>
+    <string name="fill_site_learned">已记住 %d 个输入框</string>
+    <string name="fill_site_settings">设置这个网站</string>
+    <string name="fill_site_forget">删除并忘记</string>
+    <string name="clear_fill_sites_prompt">清除后，记住的输入框和各网站的设置都会删除。</string>
+    <string name="fill_records_title">填入记录</string>
+    <string name="fill_records_summary">查看每次填入成功或失败的原因，不含验证码</string>
+    <string name="fill_records_empty">还没有记录。</string>
+    <string name="clear_fill_records_prompt">清除全部填入记录？网站设置不受影响。</string>
+    <string name="fill_source_sms">短信</string>
+    <string name="fill_source_email">Email</string>
+    <string name="fill_result_filled">已自动填入</string>
+    <string name="fill_result_typed">由您自己输入</string>
+    <string name="fill_result_corrected">填错后已按您的输入修正</string>
+    <string name="fill_result_copied">按设置只复制，没有填入</string>
+    <string name="fill_result_no_page">没有看到验证页面</string>
+    <string name="fill_result_no_input">找不到验证码输入框</string>
+    <string name="fill_result_rejected">输入框不接受自动填入</string>
+    <string name="fill_result_identifier_unknown">读不到短信中的网页识别码</string>
+    <string name="fill_result_identifier_not_found">页面上没有相同的网页识别码</string>
+    <string name="fill_result_identifier_not_selected">未能选中网页识别码</string>
+    <string name="fill_result_service_off">无障碍服务没有开启</string>
+    <string name="fill_result_email_hidden">系统隐藏了 Email 通知内容</string>
+    <string name="fill_help_filled">如果填错位置，请在 30 秒内把验证码输入到正确的输入框，之后就会改填那里。</string>
+    <string name="fill_help_learned">这个页面需要记住的输入框已经记住，下次会优先填入。</string>
+    <string name="fill_help_copied">您把这个网站设为“不填入，只复制”。可以在网站设置里改回自动。</string>
+    <string name="fill_help_no_page">收到验证码后的 30 秒内，没有看到可以填入的验证页面。</string>
+    <string name="fill_help_no_input">请自己输入一次验证码，应用会记住那个输入框。如果仍然失败，可以把这个网站改为“只填我点选的输入框”。</string>
+    <string name="fill_help_identifier">为了安全，识别码没有确认相同并选中时，不会填入验证码。请先核对网页真伪，再自行选择并输入。</string>
+    <string name="fill_help_service_off">请到系统的无障碍设置开启本应用的服务。</string>
+    <string name="fill_help_email_hidden">Android 15 以上会对一般应用隐藏含验证码的通知。\n\n可以试试：系统设置 &gt; 通知 &gt; 关闭“增强型通知”（有些手机在“高级设置”里），再请对方重发一次验证码。\n\n请留意：关闭后，其他有通知使用权的应用也可能读到验证码，通知里的建议回复也会消失。</string>
+    <string name="pref_read_email_code_title">读取 Email 验证码</string>
+    <string name="pref_read_email_code_summary">从 Gmail、Outlook 等邮件通知取得验证码，只在手机上处理</string>
+    <string name="pref_read_email_code_no_access">尚未授予通知使用权，请关闭后重新开启这个选项</string>
+    <string name="pref_read_email_code_hidden">系统隐藏了最近一封邮件的内容，做法请看自动输入里的“填入记录”</string>
+    <string name="read_email_code_access_prompt">读取 Email 验证码需要通知使用权。本应用只处理邮件应用的通知，而且没有网络权限。</string>
+    <string-array name="fill_site_actions">
+        <item>自动填入</item>
+        <item>只填我点选的输入框</item>
+        <item>不填入，只复制</item>
+    </string-array>
 </resources>

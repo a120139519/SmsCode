@@ -66,7 +66,11 @@ public class SmsCodeUtils {
     public static String parseSmsCode(Context context, List<SmsCodeRule> rules, String content) {
         String result = SmsRuleParser.parseSmsCode(rules, content);
         if (TextUtils.isEmpty(result)) {
-            result = parseByDefaultRule(context, SmsRuleParser.stripWebIdentifier(rules, content));
+            content = SmsRuleParser.stripWebIdentifier(rules, content);
+            result = SegmentedCode.findNextTo(getCodeKeywordsPattern(context).pattern(), content);
+            if (TextUtils.isEmpty(result)) {
+                result = parseByDefaultRule(context, content);
+            }
         }
         return result;
     }
@@ -87,6 +91,9 @@ public class SmsCodeUtils {
                 result = getSmsCodeCN(keyword, content);
             } else {
                 result = getSmsCodeEN(keyword, content);
+            }
+            if (TextUtils.isEmpty(result)) {
+                result = SegmentedCode.findAnywhere(content);
             }
         }
         return result;

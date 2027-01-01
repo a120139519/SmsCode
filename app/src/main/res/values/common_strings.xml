@@ -39,7 +39,9 @@
 
     <string name="pref_enable_auto_input_code">pref_enable_auto_input_code</string>
     <string name="pref_accessibility_service">pref_accessibility_service</string>
-    <string name="pref_remembered_inputs_entry">pref_remembered_inputs_entry</string>
+    <string name="pref_fill_sites_entry">pref_fill_sites_entry</string>
+    <string name="pref_fill_records_entry">pref_fill_records_entry</string>
+    <string name="pref_read_email_code">pref_read_email_code</string>
     <string name="pref_focus_mode">pref_focus_mode</string>
     <string name="pref_clear_clipboard">pref_clear_clipboard</string>
 

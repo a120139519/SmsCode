@@ -94,6 +94,10 @@ public class SmsRuleParser {
      * 先取紧跟在关键字后面的内容，再取关键字后面第一个含数字的内容，最后取关键字前面最近的
      */
     private static String findCodeByKeyword(String keyword, String content) {
+        String segmented = SegmentedCode.findNextTo("(?i:" + Pattern.quote(keyword) + ")", content);
+        if (!segmented.isEmpty()) {
+            return segmented;
+        }
         int flags = Pattern.CASE_INSENSITIVE;
         Matcher next = Pattern.compile(Pattern.quote(keyword) + SEPARATOR + "(" + CODE + ")", flags).matcher(content);
         while (next.find()) {

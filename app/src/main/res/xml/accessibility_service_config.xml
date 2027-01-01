@@ -3,6 +3,6 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:canRetrieveWindowContent="true"
     android:notificationTimeout="100"
-    android:accessibilityFlags="flagDefault"
+    android:accessibilityFlags="flagDefault|flagReportViewIds"
     android:accessibilityFeedbackType="feedbackAllMask"
     android:description="@string/auto_input_accessibility_service_description" />

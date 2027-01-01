@@ -123,4 +123,21 @@ public class CodeInputFinderTest {
         assertEquals(Collections.emptyList(), mFinder.findAfterOption(Arrays.asList(input(), input())));
         assertEquals(Collections.emptyList(), mFinder.findAfterOption(Collections.singletonList(input("信用卡安全碼"))));
     }
+
+    /** id 不一定与用途相符，不能盖过页面上看得到的文字 */
+    @Test
+    public void visibleTextIsPreferredToId() {
+        CodeInputFinder finder = new CodeInputFinder(
+                java.util.regex.Pattern.compile("驗證碼|Code|code"), "654321");
+        TestNode code = TestNode.input().id("otpPassword");
+        org.junit.Assert.assertEquals(java.util.Collections.singletonList(code), finder.find(java.util.Arrays.asList(
+                TestNode.text("圖片"), TestNode.input().id("verifyCode"),
+                TestNode.text("簡訊驗證碼"), code), false, false));
+        org.junit.Assert.assertEquals(java.util.Collections.singletonList(code), finder.find(java.util.Arrays.asList(
+                TestNode.text("分行"), TestNode.input().id("bankCode"),
+                TestNode.text("請輸入"), code), false, false));
+        TestNode labelled = TestNode.input("驗證碼").id("messageText");
+        org.junit.Assert.assertEquals(java.util.Collections.singletonList(labelled), finder.find(java.util.Arrays.asList(
+                TestNode.input("卡號"), labelled), false, false));
+    }
 }

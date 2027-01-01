@@ -82,6 +82,9 @@
         <activity
             android:name=".app.record.CodeRecordsActivity"
             android:label="@string/smscode_records"/>
+        <activity
+            android:name=".app.history.FillHistoryActivity"
+            android:label="@string/fill_records_title"/>
 
         <service
             android:name=".service.accessibility.SmsCodeAutoInputService"

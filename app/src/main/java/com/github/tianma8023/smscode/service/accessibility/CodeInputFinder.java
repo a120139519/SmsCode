@@ -121,7 +121,7 @@ class CodeInputFinder {
         }
         T result = null;
         for (T node : editableNodes(nodes)) {
-            if (node.getValue().replaceAll("[\\s-]", "").equals(mCode)) {
+            if (isCode(node)) {
                 if (result != null || !canRemember(nodes, node)) {
                     return null;
                 }
@@ -129,6 +129,49 @@ class CodeInputFinder {
             }
         }
         return result;
+    }
+
+    /**
+     * 自动填入之后，用户又把验证码输入到另一个输入框，这表明刚才填错了。
+     *
+     * @param filledKey 刚才填入的输入框的特征
+     * @return 正确的输入框，没有或无法确定时返回 null
+     */
+    <T extends PageNode> T findCorrection(List<T> nodes, InputMemory memory, String filledKey) {
+        T result = null;
+        for (T node : editableNodes(nodes)) {
+            if (isCode(node) && !memory.getKey(nodes, node).equals(filledKey)) {
+                if (result != null || !canRemember(nodes, node)) {
+                    return null;
+                }
+                result = node;
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 只使用光标所在的输入框，用户已指定在这个网站要自己点选。
+     */
+    <T extends PageNode> List<T> findFocusedOnly(List<T> nodes) {
+        if (isCodeShown(nodes)) {
+            return Collections.emptyList();
+        }
+        for (T node : editableNodes(nodes)) {
+            if (node.isFocused()) {
+                List<T> split = findSplitInputs(nodes);
+                if (split.contains(node)) {
+                    return split;
+                }
+                return isReplaceable(node) && canRemember(nodes, node)
+                        ? Collections.singletonList(node) : Collections.<T>emptyList();
+            }
+        }
+        return Collections.emptyList();
+    }
+
+    private boolean isCode(PageNode node) {
+        return node.getValue().replaceAll("[\\s-]", "").equals(mCode);
     }
 
     /** 搜索、留言、信用卡安全码等栏位，以及分格输入框的其中一格，都不能记住 */
@@ -152,10 +195,10 @@ class CodeInputFinder {
     }
 
     private <T extends PageNode> List<T> findIdentified(List<T> nodes) {
-        // 1. 输入框自己的提示文字或 id
+        // 1. 输入框自己的提示文字
         List<T> matched = new ArrayList<>();
         for (T node : editableNodes(nodes)) {
-            if (isCodeText(ownText(node)) && !isTooShort(node)) {
+            if (isCodeText(node.getLabel()) && !isTooShort(node)) {
                 matched.add(node);
             }
         }
@@ -172,7 +215,7 @@ class CodeInputFinder {
         }
         // 3. 输入框前面的文字
         for (T node : editableNodes(nodes)) {
-            if (!isOtherText(ownText(node)) && isCodeText(labelBefore(nodes, node))
+            if (!isOtherText(node.getLabel()) && isCodeText(labelBefore(nodes, node))
                     && !isTooShort(node) && !isInSplitRun(nodes, node)) {
                 matched.add(node);
             }
@@ -180,8 +223,20 @@ class CodeInputFinder {
         if (matched.size() == 1) {
             return matched;
         }
-        // 4. 前一个是手机号，后一个是验证码
         List<T> inputs = editableNodes(nodes);
+        // 4. 输入框的 id。用户看不到，可能与用途不符，所以文字都不能确定时才使用
+        if (matched.isEmpty()) {
+            for (T node : inputs) {
+                if (isCodeId(node) && canFillUnlabelled(nodes, node)
+                        && !isTooShort(node) && !isInSplitRun(nodes, node)) {
+                    matched.add(node);
+                }
+            }
+            if (matched.size() == 1) {
+                return matched;
+            }
+        }
+        // 5. 前一个是手机号，后一个是验证码
         if (matched.isEmpty() && inputs.size() == 2 && isVerifyPage(nodes)
                 && isPhone(nodes, inputs.get(0)) && !isPhone(nodes, inputs.get(1))
                 && canFillUnlabelled(nodes, inputs.get(1))) {
@@ -240,7 +295,7 @@ class CodeInputFinder {
             return false;
         }
         for (T node : run) {
-            if (node.getMaxLength() > 1 || node.getValue().length() > 1 || isOtherText(ownText(node))) {
+            if (node.getMaxLength() > 1 || node.getValue().length() > 1 || isOtherText(node.getLabel())) {
                 return false;
             }
         }
@@ -271,13 +326,12 @@ class CodeInputFinder {
     }
 
     private <T extends PageNode> boolean isOther(List<T> nodes, T node) {
-        String own = ownText(node);
-        return isOtherText(own) || own.trim().isEmpty() && isOtherText(labelBefore(nodes, node));
+        return isOtherText(getDescription(nodes, node));
     }
 
     private <T extends PageNode> boolean isPhone(List<T> nodes, T node) {
         return node.getValue().replaceAll("[-+ ]", "").matches("[0-9]{8,}") && mCode.length() < 8
-                || PHONE_FIELD.matcher(ownText(node)).find()
+                || PHONE_FIELD.matcher(getDescription(nodes, node)).find() && !isCodeText(getDescription(nodes, node))
                 || PHONE_FIELD.matcher(labelBefore(nodes, node)).find() && !isCodeText(labelBefore(nodes, node));
     }
 
@@ -291,8 +345,17 @@ class CodeInputFinder {
         return result;
     }
 
-    private static String ownText(PageNode node) {
-        return node.getLabel() + " " + node.getViewId();
+    /** 说明输入框用途的文字，依次是它自己的、它前面的，都没有时才用 id */
+    private static <T extends PageNode> String getDescription(List<T> nodes, T node) {
+        if (!node.getLabel().isEmpty()) {
+            return node.getLabel();
+        }
+        String label = labelBefore(nodes, node);
+        return !label.isEmpty() ? label : isCodeId(node) ? "" : node.getViewId();
+    }
+
+    private static boolean isCodeId(PageNode node) {
+        return CODE_FIELD.matcher(node.getViewId()).find();
     }
 
     /** 输入框与前一个输入框之间最靠近的文字。按钮不算，例如"获取验证码" */

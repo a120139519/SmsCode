@@ -1,6 +1,5 @@
 package com.github.tianma8023.smscode.utils;
 
-import android.text.TextUtils;
 import android.content.Context;
 
 import com.github.tianma8023.smscode.R;
@@ -10,9 +9,6 @@ import com.github.tianma8023.smscode.constant.SmsCodeConst;
 import static com.github.tianma8023.smscode.constant.PrefConst.CLEAR_CLIPBOARD;
 import static com.github.tianma8023.smscode.constant.PrefConst.CLEAR_CLIPBOARD_DEFAULT;
 
-import java.util.Arrays;
-import java.util.LinkedHashSet;
-import java.util.Set;
 
 /**
  * Shared preferences utils only for this App.
@@ -94,25 +90,22 @@ public class SPUtils {
     }
 
     /**
-     * 用户指明过的验证码输入框，越新的越后面
+     * 是否从 Email 通知读取验证码
      */
-    public static Set<String> getRememberedInputs(Context context) {
-        String value = PreferenceUtils.getString(context, PrefConst.REMEMBERED_INPUTS, "");
-        return value.isEmpty() ? new LinkedHashSet<>() : new LinkedHashSet<>(Arrays.asList(value.split(",")));
+    public static boolean readEmailCodeEnabled(Context context) {
+        return PreferenceUtils.getBoolean(context,
+                PrefConst.READ_EMAIL_CODE, PrefConst.READ_EMAIL_CODE_DEFAULT);
     }
 
-    public static void rememberInput(Context context, String key) {
-        Set<String> inputs = getRememberedInputs(context);
-        inputs.remove(key);
-        inputs.add(key);
-        if (inputs.size() > PrefConst.MAX_REMEMBERED_INPUTS_COUNT) {
-            inputs.remove(inputs.iterator().next());
-        }
-        PreferenceUtils.putString(context, PrefConst.REMEMBERED_INPUTS, TextUtils.join(",", inputs));
+    /**
+     * 最近一封验证码邮件的通知内容是否被系统隐藏
+     */
+    public static boolean isEmailHidden(Context context) {
+        return PreferenceUtils.getBoolean(context, PrefConst.EMAIL_HIDDEN, false);
     }
 
-    public static void clearRememberedInputs(Context context) {
-        PreferenceUtils.putString(context, PrefConst.REMEMBERED_INPUTS, "");
+    public static void setEmailHidden(Context context, boolean hidden) {
+        PreferenceUtils.putBoolean(context, PrefConst.EMAIL_HIDDEN, hidden);
     }
 
     /**

@@ -1,4 +1,12 @@
 # Update Logs
+- 27.01.01 v1.10.0
+  1. New: Read codes from Gmail, Outlook and other email notifications
+  2. New: Fill history with the reason of each success or failure, without codes
+  3. New: Input boxes are remembered per site or app, which can be set to fill automatically, fill only the tapped box, or copy only
+  4. New: After a wrong fill, type the code into the right box and it will be used from then on
+  5. New: Support segmented codes such as 123-456
+  6. Fix: View ids were not requested, so browser addresses could not be read
+  7. Change: Input boxes remembered by 1.9.0 need to be typed once more
 - 27.01.01 v1.9.0
   1. New: Remember the input box chosen by the user
   2. New: Create a rule from a pasted SMS

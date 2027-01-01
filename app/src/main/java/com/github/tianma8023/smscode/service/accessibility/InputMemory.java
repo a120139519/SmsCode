@@ -8,26 +8,33 @@ import java.util.Set;
 
 /**
  * 判断页面上的输入框是否是用户以前指明过的。
- * 只保存特征的摘要，不保存页面内容和网址，更不含验证码。
+ * 只保存特征的摘要，不保存页面内容，更不含验证码。
  */
 class InputMemory {
 
     private final Set<String> mSaved;
+    private final Set<String> mAvoided;
     private final String mPackageName;
     private final String mSite;
 
     /**
-     * @param saved 已记住的特征
+     * @param saved   已记住的特征
+     * @param avoided 填错过的输入框的特征
      * @param site  浏览器地址栏上的网站，不是浏览器则为空字符串
      */
-    InputMemory(Set<String> saved, String packageName, String site) {
+    InputMemory(Set<String> saved, Set<String> avoided, String packageName, String site) {
         mSaved = saved;
+        mAvoided = avoided;
         mPackageName = packageName;
         mSite = site;
     }
 
     <T extends PageNode> boolean contains(List<T> nodes, T input) {
         return !mSaved.isEmpty() && mSaved.contains(getKey(nodes, input));
+    }
+
+    <T extends PageNode> boolean isAvoided(List<T> nodes, T input) {
+        return !mAvoided.isEmpty() && mAvoided.contains(getKey(nodes, input));
     }
 
     /**
@@ -38,7 +45,9 @@ class InputMemory {
         StringBuilder key = new StringBuilder();
         append(key, mPackageName);
         append(key, mSite);
-        append(key, input.getViewId());
+        // 有些网页每次载入时，id 里的编号都不同，例如 mat-input-3、:r1:
+        append(key, input.getLabel().isEmpty() && label.isEmpty() ? input.getViewId()
+                : normalize(input.getViewId().replaceAll(":\\w+:", "")));
         append(key, normalize(input.getLabel()));
         append(key, normalize(label));
         if (input.getViewId().isEmpty() && input.getLabel().isEmpty() && label.isEmpty()) {
