@@ -242,7 +242,7 @@
     <string name="rule_keyword_helper">e.g. verification code</string>
     <string name="rule_code_regex_helper">Leave empty unless the code is extracted incorrectly</string>
     <string name="rule_code_regex_invalid">This regular expression is invalid</string>
-    <string name="rule_test_title">Test</string>
+    <string name="rule_test_title">Paste an SMS (to create a rule or test it)</string>
     <string name="rule_test_hint">Paste an SMS here. It will not be saved</string>
     <string name="rule_test_not_matched">This SMS does not match the rule. It must contain the text that identifies the SMS and the text before the SMS code</string>
     <string name="rule_test_identifier">Web identifier: %s</string>

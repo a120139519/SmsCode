@@ -1,4 +1,10 @@
 # Update Logs
+- 27.01.01 v1.9.0
+  1. New: Remember the input box chosen by the user
+  2. New: Create a rule from a pasted SMS
+  3. Optimize: Fill as soon as the page changes, receive no accessibility events when idle
+  4. Fix: Old notifications copied the newest code, second code from the same sender was ignored, SMS notifications were not always blocked
+  5. Privacy: Remove Bugly and network permissions, stop logging SMS content and codes
 - 20.01.13 v1.8.2
   1. Fix: Rules import/export issue
   2. Change: Show "Copy to Clipboard" option on Android 10
