@@ -146,13 +146,12 @@
 
     <!-- Focus Mode -->
     <string name="pref_focus_mode_title">Focus Mode</string>
-    <string name="focus_mode_entry_auto">Auto Focus(auto focus SMS code input box)</string>
-    <string name="focus_mode_entry_manual">Manual Focus(manual focus SMS code input box)</string>
+    <string name="focus_mode_entry_auto">Auto Focus(find SMS code input box first)</string>
+    <string name="focus_mode_entry_manual">Manual Focus(use the input box with the cursor first)</string>
     <!-- Focus Mode end -->
 
-    <string name="pref_manual_focus_if_failed_title">Auto focus to manual focus</string>
-    <string name="pref_manual_focus_if_failed_summary">Manual focus if auto focus failed</string>
-    <string name="auto_focus_failed_prompt">Auto focus failed, please manual focus in %ds</string>
+    <string name="auto_input_choose_prompt">Tap the SMS code input box and the code will be filled in</string>
+    <string name="auto_input_failed_prompt">The page did not accept the SMS code. Please enter it yourself</string>
 
     <!-- theme color -->
     <string name="red">Red</string>
@@ -189,12 +188,12 @@
     <!-- app ops write sms end -->
 
     <!-- sms code rule -->
-    <string name="rule_company_hint">Institution or Company</string>
-    <string name="rule_keyword_hint">SMS code Keyword</string>
+    <string name="rule_company_hint">Text that identifies the SMS</string>
+    <string name="rule_keyword_hint">Text before the SMS code</string>
     <string name="rule_code_length">SMS code length</string>
-    <string name="rule_code_regex_hint">SMS code regular expression</string>
-    <string name="pref_code_rules_title">SMS code match rules</string>
-    <string name="pref_code_rules_summary">Custom code match rules for specific SMS</string>
+    <string name="rule_code_regex_hint">SMS code regular expression (advanced, optional)</string>
+    <string name="pref_code_rules_title">SMS rules</string>
+    <string name="pref_code_rules_summary">Set up different banks or senders, with a live test</string>
     <string name="quick_choose">Quick Choose</string>
     <string name="sms_code_type_digit_entry">Digit Only [0\-9]</string>
     <string name="sms_code_type_letter_entry">Letter Only [a\-zA\-Z]</string>
@@ -210,11 +209,10 @@
     <string name="list_empty_prompt">No items yet!</string>
     <string name="rule_list_empty_snack_prompt">Rule list is empty, no need to export.</string>
     <string name="code_length_empty_prompt">Please enter the code length</string>
-    <string name="rule_company_empty_hint">Please enter institution or company</string>
-    <string name="rule_keyword_empty_hint">Please enter SMS code keyword</string>
-    <string name="rule_code_regex_empty_hint">Please enter SMS code regular expression</string>
+    <string name="rule_company_empty_hint">Please enter the text that identifies the SMS</string>
+    <string name="rule_keyword_empty_hint">Please enter the text before the SMS code</string>
     <string name="rule_duplicated_prompt">Rule exists, please reedit it or exit</string>
-    <string name="rule_list">Code Rule List</string>
+    <string name="rule_list">SMS rules</string>
     <string name="create_rule">New Rule</string>
     <string name="edit_rule">Edit Rule</string>
     <string name="import_succeed">Import succeed</string>
@@ -242,6 +240,24 @@
     <string name="share">Share</string>
     <string name="import_rules">Import Rules</string>
     <string name="documents_ui_not_found">DocumentsUI app not found</string>
+    <string name="rule_name_hint">Rule name</string>
+    <string name="rule_name_helper">For your own reference, e.g. My bank</string>
+    <string name="rule_company_helper">Only SMS containing this text use the rule, e.g. the bank name</string>
+    <string name="rule_identifier_keyword_hint">Text before the web identifier (optional)</string>
+    <string name="rule_identifier_keyword_helper">The code will be filled in only after the same option is selected on the page. Leave empty if the SMS has none</string>
+    <string name="rule_keyword_helper">e.g. verification code</string>
+    <string name="rule_code_regex_helper">Leave empty unless the code is extracted incorrectly</string>
+    <string name="rule_code_regex_invalid">This regular expression is invalid</string>
+    <string name="rule_test_title">Test</string>
+    <string name="rule_test_hint">Paste an SMS here. It will not be saved</string>
+    <string name="rule_test_not_matched">This SMS does not match the rule. It must contain the text that identifies the SMS and the text before the SMS code</string>
+    <string name="rule_test_identifier">Web identifier: %s</string>
+    <string name="rule_test_identifier_unknown">Web identifier: not found. Nothing will be filled in</string>
+    <string name="rule_test_identifier_none">Web identifier: none. The code will be filled in directly</string>
+    <string name="rule_test_code">SMS code: %s</string>
+    <string name="rule_test_code_none">SMS code: not found</string>
+    <string name="rule_summary">SMS contains \"%1$s\"\nSMS code after \"%2$s\"</string>
+    <string name="rule_summary_with_identifier">SMS contains \"%1$s\"\nWeb identifier after \"%3$s\"\nSMS code after \"%2$s\"</string>
     <!-- sms code rule end -->
 
     <!-- permission requirement start -->

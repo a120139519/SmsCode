@@ -57,6 +57,8 @@ public class RuleExporter implements Closeable {
         mJsonWriter.name(BackupConst.KEY_COMPANY).value(rule.getCompany());
         mJsonWriter.name(BackupConst.KEY_CODE_KEYWORD).value(rule.getCodeKeyword());
         mJsonWriter.name(BackupConst.KEY_CODE_REGEX).value(rule.getCodeRegex());
+        mJsonWriter.name(BackupConst.KEY_NAME).value(rule.getName());
+        mJsonWriter.name(BackupConst.KEY_IDENTIFIER_KEYWORD).value(rule.getIdentifierKeyword());
         mJsonWriter.endObject();
     }
 

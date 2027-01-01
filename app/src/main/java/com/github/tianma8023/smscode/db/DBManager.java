@@ -113,7 +113,12 @@ public class DBManager {
     }
 
     public boolean isSmsCodeRuleExists(SmsCodeRule codeRule) {
-        return !querySmsCodeRules(codeRule).isEmpty();
+        for (SmsCodeRule rule : querySmsCodeRules(codeRule)) {
+            if (!rule.getId().equals(codeRule.getId())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public void removeSmsCodeRule(SmsCodeRule smsCodeRule) {

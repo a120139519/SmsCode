@@ -5,35 +5,23 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * 在页面节点中寻找与短信网页识别码完全相同的单选项，以及它后面的验证码输入框。
+ * 在页面节点中寻找与短信网页识别码完全相同的单选项。
  * 任何有歧义的情况都视为不匹配。
  */
 class WebIdentifierMatcher {
 
-    interface PageNode {
-        /** 节点自身的文字，没有则返回 null 或空字符串 */
-        String getLabel();
-
-        boolean isRadioButton();
-
-        boolean isEditable();
-
-        /** 输入框的提示文字是否含有验证码关键字 */
-        boolean hasCodeHint();
-    }
-
     static class Match<T extends PageNode> {
         final T option;
-        /** 无法确定输入框时为 null */
-        final T input;
+        /** 选项之后的节点。验证码只填在选项之后，不会误填浏览器的地址栏 */
+        final List<T> nodesAfterOption;
 
-        Match(T option, T input) {
+        Match(T option, List<T> nodesAfterOption) {
             this.option = option;
-            this.input = input;
+            this.nodesAfterOption = nodesAfterOption;
         }
     }
 
-    private static final Pattern IDENTIFIER_LIKE = Pattern.compile("[A-Za-z0-9]{3,8}");
+    private static final Pattern IDENTIFIER_LIKE = Pattern.compile("[A-Za-z0-9]{2,12}");
 
     private WebIdentifierMatcher() {
     }
@@ -55,7 +43,16 @@ class WebIdentifierMatcher {
         if (optionIndex == -1) {
             return null;
         }
-        return new Match<>(nodes.get(optionIndex), findInput(nodes, optionIndex));
+        return new Match<>(nodes.get(optionIndex), nodes.subList(optionIndex + 1, nodes.size()));
+    }
+
+    static <T extends PageNode> boolean hasRadioButton(List<T> nodes) {
+        for (T node : nodes) {
+            if (node.isRadioButton()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static <T extends PageNode> String optionLabel(List<T> nodes, int radioIndex) {
@@ -95,31 +92,8 @@ class WebIdentifierMatcher {
         return false;
     }
 
-    /**
-     * 只考虑选项之后的输入框，这样不会误填浏览器的地址栏
-     */
-    private static <T extends PageNode> T findInput(List<T> nodes, int optionIndex) {
-        T only = null, hinted = null;
-        int count = 0, hintedCount = 0;
-        for (T node : nodes.subList(optionIndex + 1, nodes.size())) {
-            if (!node.isEditable()) {
-                continue;
-            }
-            only = node;
-            count++;
-            if (node.hasCodeHint()) {
-                hinted = node;
-                hintedCount++;
-            }
-        }
-        if (count == 1) {
-            return only;
-        }
-        return hintedCount == 1 ? hinted : null;
-    }
-
     private static String normalize(String text) {
         // NFKC 把全角字符和不换行空格转为普通字符
-        return text == null ? "" : Normalizer.normalize(text, Normalizer.Form.NFKC).trim();
+        return Normalizer.normalize(text, Normalizer.Form.NFKC).trim();
     }
 }

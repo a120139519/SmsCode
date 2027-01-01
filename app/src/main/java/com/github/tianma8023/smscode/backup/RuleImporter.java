@@ -96,10 +96,18 @@ public class RuleImporter implements Closeable{
             String codeKeyword = ruleObject.get(BackupConst.KEY_CODE_KEYWORD).getAsString();
             String codeRegex = ruleObject.get(BackupConst.KEY_CODE_REGEX).getAsString();
 
-            return new SmsCodeRule(company, codeKeyword, codeRegex);
+            SmsCodeRule rule = new SmsCodeRule(company, codeKeyword, codeRegex);
+            rule.setName(readOptional(ruleObject, BackupConst.KEY_NAME));
+            rule.setIdentifierKeyword(readOptional(ruleObject, BackupConst.KEY_IDENTIFIER_KEYWORD));
+            return rule;
         } catch (Exception e) {
             throw new BackupInvalidException(e);
         }
+    }
+
+    private String readOptional(JsonObject ruleObject, String key) {
+        JsonElement element = ruleObject.get(key);
+        return element == null || element.isJsonNull() ? null : element.getAsString();
     }
 
     private void writeRuleListToDB(Context context, List<SmsCodeRule> ruleList, boolean retain) {

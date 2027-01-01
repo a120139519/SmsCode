@@ -31,14 +31,6 @@
             android:defaultValue="@string/focus_mode_manual" />
 
         <SwitchPreference
-            android:icon="@drawable/ic_transform"
-            android:key="@string/pref_manual_focus_if_failed"
-            android:title="@string/pref_manual_focus_if_failed_title"
-            android:summary="@string/pref_manual_focus_if_failed_summary"
-            android:defaultValue="false"
-            android:dependency="@string/pref_enable_auto_input_code"/>
-
-        <SwitchPreference
             android:icon="@drawable/ic_clear"
             android:key="@string/pref_clear_clipboard"
             android:title="@string/pref_clear_clipboard_title"

@@ -51,6 +51,20 @@ public class SmsCodeRule implements Parcelable {
     @NotNull
     private String codeRegex;
 
+    /**
+     * rule name given by user, may be null
+     */
+    @SerializedName(BackupConst.KEY_NAME)
+    @Expose
+    private String name;
+
+    /**
+     * the text right before the web identifier, null or empty if the SMS doesn't have one
+     */
+    @SerializedName(BackupConst.KEY_IDENTIFIER_KEYWORD)
+    @Expose
+    private String identifierKeyword;
+
     public SmsCodeRule(String company, @NotNull String codeKeyword,
                        @NotNull String codeRegex) {
         this.company = company;
@@ -67,19 +81,23 @@ public class SmsCodeRule implements Parcelable {
         company = in.readString();
         codeKeyword = in.readString();
         codeRegex = in.readString();
-    }
-
-    @Generated(hash = 1853112924)
-    public SmsCodeRule(Long id, String company, @NotNull String codeKeyword,
-            @NotNull String codeRegex) {
-        this.id = id;
-        this.company = company;
-        this.codeKeyword = codeKeyword;
-        this.codeRegex = codeRegex;
+        name = in.readString();
+        identifierKeyword = in.readString();
     }
 
     @Generated(hash = 1135501737)
     public SmsCodeRule() {
+    }
+
+    @Generated(hash = 1692836498)
+    public SmsCodeRule(Long id, String company, @NotNull String codeKeyword,
+            @NotNull String codeRegex, String name, String identifierKeyword) {
+        this.id = id;
+        this.company = company;
+        this.codeKeyword = codeKeyword;
+        this.codeRegex = codeRegex;
+        this.name = name;
+        this.identifierKeyword = identifierKeyword;
     }
 
     public String getCompany() {
@@ -104,6 +122,22 @@ public class SmsCodeRule implements Parcelable {
 
     public void setCodeRegex(String codeRegex) {
         this.codeRegex = codeRegex;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getIdentifierKeyword() {
+        return identifierKeyword;
+    }
+
+    public void setIdentifierKeyword(String identifierKeyword) {
+        this.identifierKeyword = identifierKeyword;
     }
 
     public Long getId() {
@@ -145,6 +179,8 @@ public class SmsCodeRule implements Parcelable {
         dest.writeString(company);
         dest.writeString(codeKeyword);
         dest.writeString(codeRegex);
+        dest.writeString(name);
+        dest.writeString(identifierKeyword);
     }
 
     public static final Creator<SmsCodeRule> CREATOR = new Creator<SmsCodeRule>() {
@@ -164,6 +200,8 @@ public class SmsCodeRule implements Parcelable {
         this.company = newRule.company;
         this.codeKeyword = newRule.codeKeyword;
         this.codeRegex = newRule.codeRegex;
+        this.name = newRule.name;
+        this.identifierKeyword = newRule.identifierKeyword;
     }
 
     @Override
@@ -172,6 +210,8 @@ public class SmsCodeRule implements Parcelable {
                 "company='" + company + '\'' +
                 ", codeKeyword='" + codeKeyword + '\'' +
                 ", codeRegex='" + codeRegex + '\'' +
+                ", name='" + name + '\'' +
+                ", identifierKeyword='" + identifierKeyword + '\'' +
                 '}';
     }
 }

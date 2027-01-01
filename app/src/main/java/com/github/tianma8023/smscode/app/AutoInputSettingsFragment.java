@@ -14,17 +14,13 @@ import com.github.tianma8023.smscode.utils.ShellUtils;
 
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
-import androidx.preference.PreferenceGroup;
 import androidx.preference.SwitchPreference;
 
 import static com.github.tianma8023.smscode.constant.PrefConst.AUTO_INPUT_MODE;
 import static com.github.tianma8023.smscode.constant.PrefConst.AUTO_INPUT_MODE_ACCESSIBILITY;
 import static com.github.tianma8023.smscode.constant.PrefConst.AUTO_INPUT_MODE_ROOT;
 import static com.github.tianma8023.smscode.constant.PrefConst.ENABLE_AUTO_INPUT_CODE;
-import static com.github.tianma8023.smscode.constant.PrefConst.ENTRY_AUTO_INPUT_CODE;
 import static com.github.tianma8023.smscode.constant.PrefConst.FOCUS_MODE;
-import static com.github.tianma8023.smscode.constant.PrefConst.FOCUS_MODE_AUTO;
-import static com.github.tianma8023.smscode.constant.PrefConst.MANUAL_FOCUS_IF_FAILED;
 
 public class AutoInputSettingsFragment extends BasePreferenceFragment implements Preference.OnPreferenceChangeListener {
 
@@ -33,7 +29,6 @@ public class AutoInputSettingsFragment extends BasePreferenceFragment implements
     private ListPreference mAutoInputModePref;
     private String mAutoInputMode;
 
-    private SwitchPreference mManualFocusIfFailedPref;
     private String mFocusMode;
 
     @Override
@@ -57,12 +52,10 @@ public class AutoInputSettingsFragment extends BasePreferenceFragment implements
         focusModePref.setOnPreferenceChangeListener(this);
         mFocusMode = focusModePref.getValue();
 
-        mManualFocusIfFailedPref = findPreference(MANUAL_FOCUS_IF_FAILED);
 
         refreshEnableAutoInputPreference(autoInputEnablePref.isChecked());
         refreshAutoInputModePreference(mAutoInputMode);
         refreshFocusModePreference(focusModePref, focusModePref.getValue());
-        refreshManualFocusIfFailedPreference();
     }
 
     @Override
@@ -88,7 +81,6 @@ public class AutoInputSettingsFragment extends BasePreferenceFragment implements
                 if (!newValue.equals(mFocusMode)) {
                     mFocusMode = (String) newValue;
                     refreshFocusModePreference((ListPreference) preference, mFocusMode);
-                    refreshManualFocusIfFailedPreference();
                     break;
                 }
             }
@@ -151,19 +143,6 @@ public class AutoInputSettingsFragment extends BasePreferenceFragment implements
             focusModePref.setSummary(entries[index]);
         } catch (Exception e) {
             //ignore
-        }
-    }
-
-    private void refreshManualFocusIfFailedPreference() {
-        PreferenceGroup autoInputGroup = (PreferenceGroup) findPreference(ENTRY_AUTO_INPUT_CODE);
-        if (FOCUS_MODE_AUTO.equals(mFocusMode)) {
-            // auto-focus
-            // show manual focus if failed preference
-            autoInputGroup.addPreference(mManualFocusIfFailedPref);
-        } else {
-            // manual focus
-            // hide manual focus if failed preference
-            autoInputGroup.removePreference(mManualFocusIfFailedPref);
         }
     }
 

@@ -37,7 +37,6 @@ import com.github.tianma8023.smscode.utils.SPUtils;
 import com.github.tianma8023.smscode.utils.ShellUtils;
 import com.github.tianma8023.smscode.utils.SmsCodeUtils;
 import com.github.tianma8023.smscode.utils.StringUtils;
-import com.github.tianma8023.smscode.utils.WebIdentifierParser;
 import com.github.tianma8023.smscode.utils.XLog;
 
 import java.util.ArrayList;
@@ -191,7 +190,7 @@ public class SmsCodeHandleService extends Service {
 
             if (PrefConst.AUTO_INPUT_MODE_ROOT.equals(mAutoInputMode)
                     && (PrefConst.FOCUS_MODE_AUTO.equals(mFocusMode)
-                    || WebIdentifierParser.parse(msgBody) != null)) {
+                    || SmsCodeUtils.parseWebIdentifier(this, msgBody) != null)) {
                 // Root mode + Auto Focus Mode, or the web identifier must be checked on the page
                 workerHandler.sendEmptyMessage(MSG_ENABLE_ACCESSIBILITY_SERVICE);
             }
@@ -301,7 +300,7 @@ public class SmsCodeHandleService extends Service {
                 }
                 case MSG_AUTO_INPUT_CODE: {
                     SmsMsg smsMsg = (SmsMsg) msg.obj;
-                    handleAutoInputCode(smsMsg.getSmsCode(), WebIdentifierParser.parse(smsMsg.getBody()));
+                    handleAutoInputCode(smsMsg.getSmsCode(), SmsCodeUtils.parseWebIdentifier(SmsCodeHandleService.this, smsMsg.getBody()));
                     break;
                 }
                 case MSG_CLEAR_CLIPBOARD: {

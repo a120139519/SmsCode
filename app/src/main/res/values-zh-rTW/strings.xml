@@ -144,13 +144,12 @@
 
     <!-- Focus Mode -->
     <string name="pref_focus_mode_title">對焦模式</string>
-    <string name="focus_mode_entry_auto">自動對焦(自動尋找驗證碼輸入框)</string>
-    <string name="focus_mode_entry_manual">手動對焦(手動指定驗證碼輸入框)</string>
+    <string name="focus_mode_entry_auto">自動對焦(優先尋找驗證碼輸入框)</string>
+    <string name="focus_mode_entry_manual">手動對焦(優先使用游標所在的輸入框)</string>
     <!-- Focus Mode end -->
 
-    <string name="pref_manual_focus_if_failed_title">自動對焦轉手動對焦</string>
-    <string name="pref_manual_focus_if_failed_summary">優先自動對焦，自動對焦失敗後轉手動對焦</string>
-    <string name="auto_focus_failed_prompt">自動對焦失敗，請在%d秒內手動對焦</string>
+    <string name="auto_input_choose_prompt">請點一下驗證碼輸入框，會自動填入</string>
+    <string name="auto_input_failed_prompt">頁面沒有接受驗證碼，請手動輸入</string>
 
     <!-- theme color -->
     <string name="red">姨媽紅</string>
@@ -187,12 +186,12 @@
     <!-- app ops write sms end -->
 
     <!-- sms code rule -->
-    <string name="rule_company_hint">公司或組織名</string>
-    <string name="rule_keyword_hint">驗證碼關鍵字</string>
+    <string name="rule_company_hint">用來認出簡訊的文字</string>
+    <string name="rule_keyword_hint">驗證碼前面的文字</string>
     <string name="rule_code_length">驗證碼長度</string>
-    <string name="rule_code_regex_hint">驗證碼正則表達式</string>
-    <string name="pref_code_rules_title">驗證碼規則</string>
-    <string name="pref_code_rules_summary">自定義特定的驗證碼匹配規則</string>
+    <string name="rule_code_regex_hint">驗證碼正則表達式（進階，選填）</string>
+    <string name="pref_code_rules_title">簡訊規則</string>
+    <string name="pref_code_rules_summary">為不同銀行自訂識別碼和驗證碼，可貼簡訊試用</string>
     <string name="quick_choose">快速選擇</string>
     <string name="sms_code_type_digit_entry">數字 0\-9]</string>
     <string name="sms_code_type_letter_entry">字母 [a\-zA\-Z]</string>
@@ -208,11 +207,10 @@
     <string name="list_empty_prompt">空空如也~</string>
     <string name="rule_list_empty_snack_prompt">規則列表為空，無須導出</string>
     <string name="code_length_empty_prompt">請輸入驗證碼長度</string>
-    <string name="rule_company_empty_hint">請輸入公司或組織名</string>
-    <string name="rule_keyword_empty_hint">請輸入驗證碼關鍵字</string>
-    <string name="rule_code_regex_empty_hint">請輸入驗證碼正則表達式</string>
+    <string name="rule_company_empty_hint">請輸入用來認出簡訊的文字</string>
+    <string name="rule_keyword_empty_hint">請輸入驗證碼前面的文字</string>
     <string name="rule_duplicated_prompt">此規則已存在，請重新編輯或退出</string>
-    <string name="rule_list">驗證碼規則</string>
+    <string name="rule_list">簡訊規則</string>
     <string name="create_rule">新建規則</string>
     <string name="edit_rule">編輯規則</string>
     <string name="import_succeed">導入成功</string>
@@ -240,6 +238,24 @@
     <string name="share">分享</string>
     <string name="import_rules">導入規則</string>
     <string name="documents_ui_not_found">未發現 DocumentsUI 應用程式</string>
+    <string name="rule_name_hint">規則名稱</string>
+    <string name="rule_name_helper">給自己看的，例如：玉山刷卡</string>
+    <string name="rule_company_helper">簡訊裡有這段文字才套用此規則，例如銀行名稱</string>
+    <string name="rule_identifier_keyword_hint">識別碼前面的文字（選填）</string>
+    <string name="rule_identifier_keyword_helper">先在網頁選取相同的識別碼，才填入驗證碼。簡訊沒有識別碼就留空</string>
+    <string name="rule_keyword_helper">例如：交易驗證碼</string>
+    <string name="rule_code_regex_helper">通常留空，取出的驗證碼不對時才需要填</string>
+    <string name="rule_code_regex_invalid">正則表達式格式有誤</string>
+    <string name="rule_test_title">試試看</string>
+    <string name="rule_test_hint">在這裡貼上一則簡訊，內容不會儲存</string>
+    <string name="rule_test_not_matched">這則簡訊不適用此規則。簡訊裡要同時有「用來認出簡訊的文字」和「驗證碼前面的文字」</string>
+    <string name="rule_test_identifier">識別碼：%s</string>
+    <string name="rule_test_identifier_unknown">識別碼：找不到，不會自動填入</string>
+    <string name="rule_test_identifier_none">識別碼：沒有，會直接填入驗證碼</string>
+    <string name="rule_test_code">驗證碼：%s</string>
+    <string name="rule_test_code_none">驗證碼：找不到</string>
+    <string name="rule_summary">簡訊包含「%1$s」\n驗證碼在「%2$s」後面</string>
+    <string name="rule_summary_with_identifier">簡訊包含「%1$s」\n識別碼在「%3$s」後面\n驗證碼在「%2$s」後面</string>
     <!-- sms code rule end -->
 
     <!-- permission requirement start -->

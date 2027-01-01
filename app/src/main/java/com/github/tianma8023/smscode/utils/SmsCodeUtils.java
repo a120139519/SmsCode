@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
 
 /**
  * 验证码相关Utils
@@ -33,15 +34,14 @@ public class SmsCodeUtils {
     }
 
     /**
-     * 是否包含验证码短信关键字
-     *
-     * @param context context
-     * @param content content
+     * 用户设置的验证码关键字，格式有误时使用默认关键字
      */
-    public static boolean containsCodeKeywords(Context context, String content) {
-        String keywordsRegex = loadCodeKeywords(context);
-        String keyword = parseKeyword(keywordsRegex, content);
-        return !TextUtils.isEmpty(keyword);
+    public static Pattern getCodeKeywordsPattern(Context context) {
+        try {
+            return Pattern.compile(loadCodeKeywords(context));
+        } catch (PatternSyntaxException e) {
+            return Pattern.compile(SmsCodeConst.VERIFICATION_KEYWORDS_REGEX);
+        }
     }
 
     /**
@@ -64,11 +64,26 @@ public class SmsCodeUtils {
      * 解析文本中的验证码并返回，如果不存在返回空字符
      */
     public static String parseSmsCodeIfExists(Context context, String content) {
-        String result = parseByCustomRules(context, content);
+        return parseSmsCode(context, DBManager.get(context).queryAllSmsCodeRules(), content);
+    }
+
+    /**
+     * 依次使用给定的自定义规则和默认规则解析验证码，如果不存在返回空字符
+     */
+    public static String parseSmsCode(Context context, List<SmsCodeRule> rules, String content) {
+        String result = SmsRuleParser.parseSmsCode(rules, content);
         if (TextUtils.isEmpty(result)) {
-            result = parseByDefaultRule(context, WebIdentifierParser.strip(content));
+            result = parseByDefaultRule(context, SmsRuleParser.stripWebIdentifier(rules, content));
         }
         return result;
+    }
+
+    /**
+     * 解析短信中的网页识别码，返回值见 {@link WebIdentifierParser#parse(String)}
+     */
+    public static String parseWebIdentifier(Context context, String content) {
+        return SmsRuleParser.parseWebIdentifier(
+                DBManager.get(context).queryAllSmsCodeRules(), content);
     }
 
     /**
@@ -234,40 +249,6 @@ public class SmsCodeUtils {
         int keywordIdx = content.indexOf(keyword);
         int possibleCodeIdx = content.indexOf(possibleCode);
         return Math.abs(keywordIdx - possibleCodeIdx);
-    }
-
-
-    public static boolean isPossiblePhoneNumber(String text) {
-        return text.matches("\\d{8,}");
-    }
-
-    public static boolean containsPhoneNumberKeywords(String content) {
-        Pattern pattern = Pattern.compile(SmsCodeConst.PHONE_NUMBER_KEYWORDS);
-        Matcher matcher = pattern.matcher(content);
-        return matcher.find();
-    }
-
-    /**
-     * Parse SMS code by custom rules
-     *
-     * @param context context
-     * @param content message body
-     * @return the SMS code if matches, otherwise return empty string
-     */
-    private static String parseByCustomRules(Context context, String content) {
-        List<SmsCodeRule> rules = DBManager.get(context).queryAllSmsCodeRules();
-        String lowerContent = content.toLowerCase();
-        for (SmsCodeRule rule : rules) {
-            if (lowerContent.contains(rule.getCompany().toLowerCase())
-                    && lowerContent.contains(rule.getCodeKeyword().toLowerCase())) {
-                Pattern pattern = Pattern.compile(rule.getCodeRegex());
-                Matcher matcher = pattern.matcher(content);
-                if (matcher.find()) {
-                    return matcher.group();
-                }
-            }
-        }
-        return "";
     }
 
     /**
