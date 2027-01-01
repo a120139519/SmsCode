@@ -63,17 +63,11 @@ public interface PrefConst {
 
     String ENABLE_AUTO_INPUT_CODE = "pref_enable_auto_input_code";
     boolean ENABLE_AUTO_INPUT_CODE_DEFAULT = false;
-    String AUTO_INPUT_MODE = "pref_auto_input_mode";
-    String AUTO_INPUT_MODE_DEFAULT = "";
-    String AUTO_INPUT_MODE_ROOT = "auto_input_mode_root";
-    String AUTO_INPUT_MODE_ACCESSIBILITY = "auto_input_mode_accessibility";
+    String ACCESSIBILITY_SERVICE = "pref_accessibility_service";
 
     String FOCUS_MODE = "pref_focus_mode";
     String FOCUS_MODE_AUTO = "focus_mode_auto";
     String FOCUS_MODE_MANUAL = "focus_mode_manual";
-
-    String MANUAL_FOCUS_IF_FAILED = "pref_manual_focus_if_failed";
-    boolean MANUAL_FOCUS_IF_FAILED_DEFAULT = false;
 
     String CLEAR_CLIPBOARD = "pref_clear_clipboard";
     boolean CLEAR_CLIPBOARD_DEFAULT = false;

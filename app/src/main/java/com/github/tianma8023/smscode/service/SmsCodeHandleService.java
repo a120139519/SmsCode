@@ -31,17 +31,14 @@ import com.github.tianma8023.smscode.constant.PrefConst;
 import com.github.tianma8023.smscode.db.DBManager;
 import com.github.tianma8023.smscode.entity.SmsMsg;
 import com.github.tianma8023.smscode.service.accessibility.SmsCodeAutoInputService;
-import com.github.tianma8023.smscode.utils.AccessibilityUtils;
 import com.github.tianma8023.smscode.utils.ClipboardUtils;
 import com.github.tianma8023.smscode.utils.SPUtils;
-import com.github.tianma8023.smscode.utils.ShellUtils;
 import com.github.tianma8023.smscode.utils.SmsCodeUtils;
 import com.github.tianma8023.smscode.utils.StringUtils;
 import com.github.tianma8023.smscode.utils.XLog;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import androidx.annotation.IntDef;
@@ -66,18 +63,14 @@ public class SmsCodeHandleService extends Service {
     private static final int MSG_MARK_AS_READ = 3;
     private static final int MSG_RECORD_SMS_MSG = 4;
     private static final int MSG_AUTO_INPUT_CODE = 5;
-    private static final int MSG_CLEAR_CLIPBOARD = 6;
     private static final int MSG_SHOW_CODE_NOTIFICATION = 7;
     private static final int MSG_CANCEL_NOTIFICATION = 8;
     private static final int MSG_QUIT_QUEUE = 9;
     private static final int MSG_WAIT_FOR_QUIT = 10;
-    private static final int MSG_ENABLE_ACCESSIBILITY_SERVICE = 11;
 
     private AtomicInteger mPreQuitQueueCount;
     private static final int DEFAULT_QUIT_COUNT = 0;
 
-    private String mFocusMode;
-    private String mAutoInputMode;
 
     private static final int OP_DELETE = 0;
     private static final int OP_MARK_AS_READ = 1;
@@ -182,18 +175,8 @@ public class SmsCodeHandleService extends Service {
         smsMsg.setSmsCode(smsCode);
         smsMsg.setCompany(SmsCodeUtils.parseCompany(msgBody));
 
-        // 是否需要启动 AccessibilityService
+        // 是否启用自动输入
         boolean autoInputEnabled = SPUtils.autoInputCodeEnabled(this);
-        if (autoInputEnabled) {
-            mFocusMode = SPUtils.getFocusMode(this);
-            mAutoInputMode = SPUtils.getAutoInputMode(this);
-
-            if (PrefConst.AUTO_INPUT_MODE_ROOT.equals(mAutoInputMode)
-                    && PrefConst.FOCUS_MODE_AUTO.equals(mFocusMode)) {
-                // Root mode + Auto Focus Mode
-                workerHandler.sendEmptyMessage(MSG_ENABLE_ACCESSIBILITY_SERVICE);
-            }
-        }
 
         // 是否需要复制到剪切板
         if (SPUtils.copyToClipboardEnabled(this)) {
@@ -269,10 +252,6 @@ public class SmsCodeHandleService extends Service {
         @Override
         public void handleMessage(Message msg) {
             switch (msg.what) {
-                case MSG_ENABLE_ACCESSIBILITY_SERVICE: {
-                    enableAccessibilityService();
-                    break;
-                }
                 case MSG_COPY_TO_CLIPBOARD: {
                     copyToClipboard((String) msg.obj);
                     break;
@@ -299,11 +278,7 @@ public class SmsCodeHandleService extends Service {
                 }
                 case MSG_AUTO_INPUT_CODE: {
                     SmsMsg smsMsg = (SmsMsg) msg.obj;
-                    handleAutoInputCode(smsMsg.getSmsCode());
-                    break;
-                }
-                case MSG_CLEAR_CLIPBOARD: {
-                    clearClipboard();
+                    handleAutoInputCode(smsMsg.getSmsCode(), SmsCodeUtils.parseWebIdentifier(SmsCodeHandleService.this, smsMsg.getBody()));
                     break;
                 }
                 case MSG_SHOW_CODE_NOTIFICATION: {
@@ -329,47 +304,17 @@ public class SmsCodeHandleService extends Service {
         }
     }
 
-    private void enableAccessibilityService() {
-        String accessSvcName = AccessibilityUtils.getServiceName(SmsCodeAutoInputService.class);
-        // 用root的方式启动
-        boolean enabled = ShellUtils.enableAccessibilityService(accessSvcName);
-        XLog.d("Accessibility enabled by Root: {}", enabled);
-        if (enabled) { // waiting for AutoInputService working on.
-            try {
-                TimeUnit.SECONDS.sleep(1);
-            } catch (InterruptedException e) {
-                e.printStackTrace();
-            }
-        }
-    }
-
     private void copyToClipboard(String smsCode) {
         ClipboardUtils.copyToClipboard(this, smsCode);
     }
 
-    private void handleAutoInputCode(String smsCode) {
-        if (PrefConst.AUTO_INPUT_MODE_ROOT.equals(mAutoInputMode)
-                && PrefConst.FOCUS_MODE_MANUAL.equals(mFocusMode)) {
-            // focus mode: manual focus
-            // input mode: root mode
-            boolean success = ShellUtils.inputText(smsCode);
-            if (success) {
-                XLog.i("Auto input succeed");
-                if (SPUtils.copyToClipboardEnabled(this) &&
-                        SPUtils.shouldClearClipboard(this)) {
-                    uiHandler.sendEmptyMessage(MSG_CLEAR_CLIPBOARD);
-                }
-            }
-        } else {
-            // start auto input
-            Intent intent = new Intent(SmsCodeAutoInputService.ACTION_START_AUTO_INPUT);
-            intent.putExtra(SmsCodeAutoInputService.EXTRA_KEY_SMS_CODE, smsCode);
-            sendBroadcast(intent);
-        }
-    }
-
-    private void clearClipboard() {
-        ClipboardUtils.clearClipboard(this);
+    private void handleAutoInputCode(String smsCode, String webIdentifier) {
+        // start auto input
+        Intent intent = new Intent(SmsCodeAutoInputService.ACTION_START_AUTO_INPUT);
+        intent.putExtra(SmsCodeAutoInputService.EXTRA_KEY_SMS_CODE, smsCode);
+        intent.putExtra(SmsCodeAutoInputService.EXTRA_KEY_WEB_IDENTIFIER, webIdentifier);
+        intent.setPackage(getPackageName());
+        sendBroadcast(intent);
     }
 
     private void showToast(String smsCode) {

@@ -34,7 +34,6 @@ import com.github.tianma8023.smscode.utils.ClipboardUtils;
 import com.github.tianma8023.smscode.utils.PackageUtils;
 import com.github.tianma8023.smscode.utils.SPUtils;
 import com.github.tianma8023.smscode.utils.SettingsUtils;
-import com.github.tianma8023.smscode.utils.ShellUtils;
 import com.github.tianma8023.smscode.utils.SmsCodeUtils;
 import com.github.tianma8023.smscode.utils.StorageUtils;
 import com.github.tianma8023.smscode.utils.Utils;
@@ -545,19 +544,12 @@ public class SettingsFragment extends BasePreferenceFragment implements Preferen
             new MaterialDialog.Builder(mActivity)
                     .title(R.string.extra_permission_request_prompt_title)
                     .content(R.string.write_sms_appops_prompt_content)
-                    .negativeText(R.string.view_adb_setting_help)
-                    .onNegative((dialog, which) -> {
+                    .negativeText(R.string.cancel)
+                    .onNegative((dialog, which) -> switchPref.setChecked(false))
+                    .positiveText(R.string.view_adb_setting_help)
+                    .onPositive((dialog, which) -> {
                         String url = Utils.getProjectDocUrl(Const.PROJECT_DOC_BASE_URL, Const.DOC_APPOPS_ADB_HELP);
                         Utils.showWebPage(mActivity, url);
-                    })
-                    .positiveText(R.string.granted_by_root)
-                    .onPositive((dialog, which) -> {
-                        if (ShellUtils.allowOpWriteSMS()) {
-                            Toast.makeText(mActivity, R.string.granted_appops_by_root_succeed, Toast.LENGTH_SHORT).show();
-                        } else {
-                            switchPref.setChecked(false);
-                            Toast.makeText(mActivity, R.string.granted_appops_by_root_failed, Toast.LENGTH_LONG).show();
-                        }
                     })
                     .cancelListener(dialog -> switchPref.setChecked(false)).show();
         } else {

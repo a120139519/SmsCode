@@ -3,6 +3,7 @@ package com.github.tianma8023.smscode.app.rule;
 import android.app.Activity;
 import android.content.Context;
 import android.os.Bundle;
+import android.text.Editable;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -15,6 +16,7 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.AdapterView;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import com.afollestad.materialdialogs.MaterialDialog;
@@ -24,14 +26,22 @@ import com.github.tianma8023.smscode.db.DBManager;
 import com.github.tianma8023.smscode.entity.SmsCodeRule;
 import com.github.tianma8023.smscode.event.Event;
 import com.github.tianma8023.smscode.event.XEventBus;
+import com.github.tianma8023.smscode.utils.SmsCodeUtils;
+import com.github.tianma8023.smscode.utils.SmsRuleParser;
 import com.github.tianma8023.smscode.utils.Utils;
+import com.github.tianma8023.smscode.utils.WebIdentifierParser;
+import com.github.tianma8023.smscode.widget.TextWatcherAdapter;
 import com.google.android.material.textfield.TextInputEditText;
 
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
+import java.util.Collections;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
 
 import androidx.annotation.IntDef;
 import androidx.annotation.NonNull;
@@ -56,6 +66,18 @@ public class RuleEditFragment extends Fragment {
 
     private static final String KEY_RULE_EDIT_TYPE = "rule_edit_type";
     private static final String KEY_CODE_RULE = "code_rule";
+
+    @BindView(R.id.rule_name_edit_text)
+    TextInputEditText mNameEditText;
+
+    @BindView(R.id.rule_identifier_keyword_edit_text)
+    TextInputEditText mIdentifierKeywordEditText;
+
+    @BindView(R.id.rule_test_edit_text)
+    EditText mTestEditText;
+
+    @BindView(R.id.rule_test_result)
+    TextView mTestResultView;
 
     @BindView(R.id.rule_company_edit_text)
     TextInputEditText mCompanyEditText;
@@ -114,6 +136,17 @@ public class RuleEditFragment extends Fragment {
             return false;
         });
         initArguments();
+
+        TextWatcherAdapter testWatcher = new TextWatcherAdapter() {
+            @Override
+            public void afterTextChanged(Editable s) {
+                refreshTestResult();
+            }
+        };
+        for (EditText editText : new EditText[]{mCompanyEditText, mIdentifierKeywordEditText,
+                mKeywordEditText, mCodeRegexEditText, mTestEditText}) {
+            editText.addTextChangedListener(testWatcher);
+        }
     }
 
     @Override
@@ -136,9 +169,7 @@ public class RuleEditFragment extends Fragment {
         mRuleEditType = args.getInt(KEY_RULE_EDIT_TYPE);
         mCodeRule = args.getParcelable(KEY_CODE_RULE);
         if (mRuleEditType == EDIT_TYPE_UPDATE && mCodeRule != null) {
-            setText(mCompanyEditText, mCodeRule.getCompany());
-            setText(mKeywordEditText, mCodeRule.getCodeKeyword());
-            setText(mCodeRegexEditText, mCodeRule.getCodeRegex());
+            showRule(mCodeRule);
         } else {
             loadTemplate();
         }
@@ -198,6 +229,10 @@ public class RuleEditFragment extends Fragment {
         return editText.getText().toString();
     }
 
+    private String getTrimmedText(EditText editText) {
+        return getText(editText).trim();
+    }
+
     private void setError(EditText editText, @StringRes int textId) {
         setError(editText, getString(textId));
     }
@@ -240,56 +275,98 @@ public class RuleEditFragment extends Fragment {
                     mCodeRegexEditText.getWindowToken(), InputMethodManager.HIDE_NOT_ALWAYS);
         }
 
-        String company = getText(mCompanyEditText);
-        String keyword = getText(mKeywordEditText);
-        String codeRegex = getText(mCodeRegexEditText);
-
-        mCodeRule.setCompany(company);
-        mCodeRule.setCodeKeyword(keyword);
-        mCodeRule.setCodeRegex(codeRegex);
+        SmsCodeRule rule = readRule();
+        rule.setId(mRuleEditType == EDIT_TYPE_UPDATE ? mCodeRule.getId() : null);
+        if (TextUtils.isEmpty(rule.getName())) {
+            rule.setName(rule.getCompany());
+        }
 
         DBManager dbManager = DBManager.get(mActivity);
-        if (mRuleEditType == EDIT_TYPE_CREATE) {
-            boolean duplicate = dbManager.isSmsCodeRuleExists(mCodeRule);
-            if (duplicate) {
-                Toast.makeText(mActivity, R.string.rule_duplicated_prompt, Toast.LENGTH_LONG).show();
-            } else {
-                long id = dbManager.addSmsCodeRule(mCodeRule);
-                mCodeRule.setId(id);
-                XEventBus.post(new Event.OnRuleCreateOrUpdate(mRuleEditType, mCodeRule));
-                mActivity.onBackPressed();
-            }
-        } else if (mRuleEditType == EDIT_TYPE_UPDATE) {
-            dbManager.updateSmsCodeRule(mCodeRule);
-            XEventBus.post(new Event.OnRuleCreateOrUpdate(mRuleEditType, mCodeRule));
-            mActivity.onBackPressed();
+        if (dbManager.isSmsCodeRuleExists(rule)) {
+            Toast.makeText(mActivity, R.string.rule_duplicated_prompt, Toast.LENGTH_LONG).show();
+            return;
         }
+        if (mRuleEditType == EDIT_TYPE_CREATE) {
+            rule.setId(dbManager.addSmsCodeRule(rule));
+        } else {
+            dbManager.updateSmsCodeRule(rule);
+        }
+        XEventBus.post(new Event.OnRuleCreateOrUpdate(mRuleEditType, rule));
+        mActivity.onBackPressed();
+    }
+
+    /**
+     * 读取界面上的规则，不含 id
+     */
+    private SmsCodeRule readRule() {
+        SmsCodeRule rule = new SmsCodeRule(getTrimmedText(mCompanyEditText),
+                getTrimmedText(mKeywordEditText), getText(mCodeRegexEditText));
+        rule.setName(getTrimmedText(mNameEditText));
+        rule.setIdentifierKeyword(getTrimmedText(mIdentifierKeywordEditText));
+        return rule;
+    }
+
+    private void showRule(SmsCodeRule rule) {
+        setText(mNameEditText, rule.getName());
+        setText(mCompanyEditText, rule.getCompany());
+        setText(mIdentifierKeywordEditText, rule.getIdentifierKeyword());
+        setText(mKeywordEditText, rule.getCodeKeyword());
+        setText(mCodeRegexEditText, rule.getCodeRegex());
+    }
+
+    /**
+     * 用界面上的规则解析粘贴的短信，并显示结果
+     */
+    private void refreshTestResult() {
+        String content = getText(mTestEditText);
+        if (TextUtils.isEmpty(content)) {
+            mTestResultView.setVisibility(View.GONE);
+            return;
+        }
+        mTestResultView.setVisibility(View.VISIBLE);
+
+        SmsCodeRule rule = readRule();
+        if (rule.getCompany().isEmpty() || rule.getCodeKeyword().isEmpty()
+                || !SmsRuleParser.matches(rule, content)) {
+            mTestResultView.setText(R.string.rule_test_not_matched);
+            return;
+        }
+
+        List<SmsCodeRule> rules = Collections.singletonList(rule);
+        String identifier = SmsRuleParser.parseWebIdentifier(rules, content);
+        String identifierText;
+        if (identifier == null) {
+            identifierText = getString(R.string.rule_test_identifier_none);
+        } else if (WebIdentifierParser.UNKNOWN.equals(identifier)) {
+            identifierText = getString(R.string.rule_test_identifier_unknown);
+        } else {
+            identifierText = getString(R.string.rule_test_identifier, identifier);
+        }
+        String code = SmsCodeUtils.parseSmsCode(mActivity, rules, content);
+        String codeText = TextUtils.isEmpty(code) ? getString(R.string.rule_test_code_none)
+                : getString(R.string.rule_test_code, code);
+        mTestResultView.setText(identifierText + "\n" + codeText);
     }
 
     private boolean checkValid() {
-        boolean companyValid = true;
-        if (isEmpty(mCompanyEditText)) {
+        boolean valid = true;
+        if (getTrimmedText(mCompanyEditText).isEmpty()) {
             setError(mCompanyEditText, R.string.rule_company_empty_hint);
-            companyValid = false;
+            valid = false;
         }
 
-        boolean keywordValid = true;
-        if (isEmpty(mKeywordEditText)) {
+        if (getTrimmedText(mKeywordEditText).isEmpty()) {
             setError(mKeywordEditText, R.string.rule_keyword_empty_hint);
-            keywordValid = false;
+            valid = false;
         }
 
-        boolean codeRegexValid = true;
-        if (isEmpty(mCodeRegexEditText)) {
-            setError(mCodeRegexEditText, R.string.rule_code_regex_empty_hint);
-            codeRegexValid = false;
+        try {
+            Pattern.compile(getText(mCodeRegexEditText));
+        } catch (PatternSyntaxException e) {
+            setError(mCodeRegexEditText, R.string.rule_code_regex_invalid);
+            valid = false;
         }
-
-        return companyValid && keywordValid && codeRegexValid;
-    }
-
-    private boolean isEmpty(EditText editText) {
-        return TextUtils.isEmpty(editText.getText());
+        return valid;
     }
 
     private void loadTemplate() {
@@ -298,15 +375,14 @@ public class RuleEditFragment extends Fragment {
             SmsCodeRule template = TemplateRuleManager.loadTemplate(mActivity);
             XEventBus.post(new Event.TemplateLoadEvent(template));
         });
+        singleThreadPool.shutdown();
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onTemplateLoaded(Event.TemplateLoadEvent event) {
         mCodeRule = event.template;
 
-        setText(mCompanyEditText, mCodeRule.getCompany());
-        setText(mKeywordEditText, mCodeRule.getCodeKeyword());
-        setText(mCodeRegexEditText, mCodeRule.getCodeRegex());
+        showRule(mCodeRule);
     }
 
     private void saveAsTemplate() {
@@ -315,20 +391,13 @@ public class RuleEditFragment extends Fragment {
         setError(mKeywordEditText, null);
         setError(mCodeRegexEditText, null);
 
+        SmsCodeRule template = readRule();
         ExecutorService singleThreadPool = Executors.newSingleThreadExecutor();
         singleThreadPool.execute(() -> {
-            String company = getText(mCompanyEditText);
-            String keyword = getText(mKeywordEditText);
-            String codeRegex = getText(mCodeRegexEditText);
-
-            SmsCodeRule template = new SmsCodeRule();
-
-            template.setCompany(company);
-            template.setCodeKeyword(keyword);
-            template.setCodeRegex(codeRegex);
             boolean result = TemplateRuleManager.saveTemplate(mActivity, template);
             XEventBus.post(new Event.TemplateSaveEvent(result));
         });
+        singleThreadPool.shutdown();
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)

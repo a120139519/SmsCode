@@ -1,5 +1,6 @@
 package com.github.tianma8023.smscode.app.rule;
 
+import android.text.TextUtils;
 import android.view.ContextMenu;
 import android.view.View;
 
@@ -21,9 +22,12 @@ public class RuleAdapter extends BaseQuickAdapter<SmsCodeRule, BaseViewHolder> {
 
     @Override
     protected void convert(BaseViewHolder helper, SmsCodeRule item) {
-        helper.setText(R.id.rule_company_text_view, item.getCompany())
-                .setText(R.id.rule_keyword_text_view, item.getCodeKeyword())
-                .setText(R.id.rule_regex_text_view, item.getCodeRegex());
+        String name = TextUtils.isEmpty(item.getName()) ? item.getCompany() : item.getName();
+        int summaryId = TextUtils.isEmpty(item.getIdentifierKeyword())
+                ? R.string.rule_summary : R.string.rule_summary_with_identifier;
+        helper.setText(R.id.rule_name_text_view, name)
+                .setText(R.id.rule_summary_text_view, mContext.getString(summaryId,
+                        item.getCompany(), item.getCodeKeyword(), item.getIdentifierKeyword()));
     }
 
     public void setContextMenuListener(OnCreateItemContextMenuListener contextMenuListener) {

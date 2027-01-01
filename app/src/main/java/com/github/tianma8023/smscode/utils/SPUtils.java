@@ -2,7 +2,9 @@ package com.github.tianma8023.smscode.utils;
 
 import android.content.Context;
 
+import com.github.tianma8023.smscode.R;
 import com.github.tianma8023.smscode.constant.PrefConst;
+import com.github.tianma8023.smscode.constant.SmsCodeConst;
 
 import static com.github.tianma8023.smscode.constant.PrefConst.CLEAR_CLIPBOARD;
 import static com.github.tianma8023.smscode.constant.PrefConst.CLEAR_CLIPBOARD_DEFAULT;
@@ -20,10 +22,6 @@ public class SPUtils {
     // 本地的版本号
     private static final String LOCAL_VERSION_CODE = "local_version_code";
 
-    private static final String KEY_AUTO_INPUT_MODE_ACCESSIBILITY = "pref_auto_input_mode_accessibility";
-    private static final boolean KEY_AUTO_INPUT_MODE_ACCESSIBILITY_DEFAULT = false;
-    private static final String KEY_AUTO_INPUT_MODE_ROOT = "pref_auto_input_mode_root";
-    private static final boolean KEY_AUTO_INPUT_MODE_ROOT_DEFAULT = false;
 
     private SPUtils() {
 
@@ -107,38 +105,6 @@ public class SPUtils {
     }
 
     /**
-     * 自动输入模式是否是root模式(仅用于兼容之前版本)
-     */
-    public static boolean isAutoInputRootMode(Context context) {
-        return PreferenceUtils.getBoolean(context,
-                KEY_AUTO_INPUT_MODE_ROOT, KEY_AUTO_INPUT_MODE_ROOT_DEFAULT);
-    }
-
-    /**
-     * 自动输入模式是否是无障碍模式(仅用于兼容之前版本)
-     */
-    public static boolean isAutoInputAccessibilityMode(Context context) {
-        return PreferenceUtils.getBoolean(context,
-                KEY_AUTO_INPUT_MODE_ACCESSIBILITY, KEY_AUTO_INPUT_MODE_ACCESSIBILITY_DEFAULT);
-    }
-
-    /**
-     * 设置自动输入模式
-     */
-    public static void setAutoInputMode(Context context, String autoInputMode) {
-        PreferenceUtils.putString(context,
-                PrefConst.AUTO_INPUT_MODE, autoInputMode);
-    }
-
-    /**
-     * 获取自动输入模式
-     */
-    public static String getAutoInputMode(Context context) {
-        return PreferenceUtils.getString(context,
-                PrefConst.AUTO_INPUT_MODE, PrefConst.AUTO_INPUT_MODE_DEFAULT);
-    }
-
-    /**
      * 日志模式是否是 Verbose log 模式
      */
     public static boolean isVerboseLogMode(Context context) {
@@ -166,8 +132,14 @@ public class SPUtils {
      * 获取验证码短信关键字(正则表达式)
      */
     public static String getSMSCodeKeywords(Context context) {
-        return PreferenceUtils.getString(context,
+        String keywords = PreferenceUtils.getString(context,
                 PrefConst.SMSCODE_KEYWORDS, PrefConst.SMSCODE_KEYWORDS_DEFAULT);
+        // 用户没有改过关键字时，才加上后来新增的关键字
+        if (keywords.equals(PrefConst.SMSCODE_KEYWORDS_DEFAULT)
+                || keywords.equals(context.getString(R.string.default_smscode_keywords))) {
+            keywords += "|" + SmsCodeConst.EXTRA_KEYWORDS_REGEX;
+        }
+        return keywords;
     }
 
     /**
@@ -231,14 +203,6 @@ public class SPUtils {
     public static boolean copyToClipboardEnabled(Context context) {
         return PreferenceUtils.getBoolean(context,
                 PrefConst.COPY_TO_CLIPBOARD, PrefConst.COPY_TO_CLIPBOARD_DEFAULT);
-    }
-
-    /**
-     * 是否在自动对焦失败后转为手动对焦
-     */
-    public static boolean manualFocusIfFailedEnabled(Context context) {
-        return PreferenceUtils.getBoolean(context,
-                PrefConst.MANUAL_FOCUS_IF_FAILED, PrefConst.MANUAL_FOCUS_IF_FAILED_DEFAULT);
     }
 
     /**

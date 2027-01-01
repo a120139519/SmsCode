@@ -9,13 +9,10 @@ import com.github.tianma8023.smscode.BuildConfig;
 import com.github.tianma8023.smscode.R;
 import com.github.tianma8023.smscode.constant.NotificationConst;
 import com.github.tianma8023.smscode.db.DBManager;
-import com.github.tianma8023.smscode.migrate.TransitionTask;
 import com.github.tianma8023.smscode.utils.CrashHandler;
 import com.github.tianma8023.smscode.utils.XLog;
 import com.tencent.bugly.crashreport.CrashReport;
 
-import java.util.concurrent.Executor;
-import java.util.concurrent.Executors;
 
 import androidx.annotation.RequiresApi;
 
@@ -36,9 +33,6 @@ public class SmsCodeApp extends Application {
         initNotificationChannel();
 
         initDatabase();
-
-        // There is no need to perform data-transition now.
-        // performTransitionTask();
     }
 
     private void initNotificationChannel() {
@@ -90,11 +84,4 @@ public class SmsCodeApp extends Application {
     private void initDatabase() {
         DBManager.get(this);
     }
-
-    // data transition task
-    private void performTransitionTask() {
-        Executor singlePool = Executors.newSingleThreadExecutor();
-        singlePool.execute(new TransitionTask(this));
-    }
-
 }

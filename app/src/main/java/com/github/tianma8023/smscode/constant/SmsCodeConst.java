@@ -12,9 +12,8 @@ public interface SmsCodeConst {
             /**/  "|登入碼|認證碼|識別碼" +
             /**/  "|Code|code|CODE";
 
-    String PHONE_NUMBER_KEYWORDS =
-            /**/ "手机号|电话号" +
-            /**/ "|手機號|電話號" +
-            /*(?i) 表示忽略大小写*/ "|(?i)phone(?-i)" +
-            /*(?i) 表示忽略大小写*/ "|(?i)number(?-i)";
+    /** 使用默认关键字时额外支持的关键字 */
+    String EXTRA_KEYWORDS_REGEX =
+            /**/   "驗證密碼|验证密码|認證密碼|认证密码|動態密碼|安全碼" +
+            /**/  "|一次性密碼|一次性密码|簡訊密碼|短信密码|OTP|passcode|Passcode";
 }

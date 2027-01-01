@@ -109,8 +109,6 @@
     <string name="open_auto_input_accessibility">打开无障碍服务</string>
     <string name="open_auto_input_accessibility_prompt">需要打开自动输入的无障碍服务。\n\n注意：在一些国产Rom上，无障碍服务会被系统自动关闭，所以此选项可能无效。</string>
     <string name="go_to_open">去打开</string>
-    <string name="acquire_root_permission">获取Root权限</string>
-    <string name="acquire_root_permission_prompt">需要获取Root权限来自动输入验证码</string>
     <string name="pref_clear_clipboard_title">清除剪切板</string>
     <string name="pref_clear_clipboard_summary">自动输入成功后清除剪切板</string>
     <!-- preferences auto-input SMS code end -->
@@ -136,21 +134,19 @@
     <!-- alipay packet end -->
 
     <!-- Auto input mode -->
-    <string name="pref_auto_input_mode_title">自动输入模式</string>
-    <string name="pref_auto_input_mode_summary_default">请选择自动输入模式</string>
-    <string name="pref_auto_input_mode_accessibility">无障碍服务模式</string>
-    <string name="pref_auto_input_mode_root">Root模式</string>
+    <string name="pref_accessibility_service_title">无障碍服务</string>
+    <string name="pref_accessibility_enabled">已开启，可以自动填入</string>
+    <string name="pref_accessibility_disabled">未开启，点此前往开启，否则无法自动填入</string>
     <!-- Auto input mode end -->
 
     <!-- Focus Mode -->
     <string name="pref_focus_mode_title">对焦模式</string>
-    <string name="focus_mode_entry_auto">自动对焦(自动寻找验证码输入框)</string>
-    <string name="focus_mode_entry_manual">手动对焦(手动指定验证码输入框)</string>
+    <string name="focus_mode_entry_auto">自动对焦(优先寻找验证码输入框)</string>
+    <string name="focus_mode_entry_manual">手动对焦(优先使用光标所在的输入框)</string>
     <!-- Focus Mode end -->
 
-    <string name="pref_manual_focus_if_failed_title">自动对焦转手动对焦</string>
-    <string name="pref_manual_focus_if_failed_summary">优先自动对焦，自动对焦失败后转手动对焦</string>
-    <string name="auto_focus_failed_prompt">自动对焦失败，请在%d秒内手动对焦</string>
+    <string name="auto_input_choose_prompt">请点一下验证码输入框，会自动填入</string>
+    <string name="auto_input_failed_prompt">页面没有接受验证码，请手动输入</string>
 
     <!-- theme color -->
     <string name="red">姨妈红</string>
@@ -177,22 +173,19 @@
     <!-- FAQ end -->
 
     <!-- app ops write sms -->
-    <string name="write_sms_appops_prompt_content">自Android 4.4起，非默认短信应用修改短信的权限得到限制。除了授予写短信的权限外，还需要修改AppOps的设置给予 WRITE_SMS 权限。\n\n有两种设置方式：\n1. 通过 ROOT 方式授予，具体点击下方的\"ROOT授予\"即可。\n\n2. 通过 ADB 命令方式修改，具体点击下方的\"查看ADB设置帮助\"，设置完毕后需重新打开该开关选项。\n\n如果应用此开关后并不生效，则此选项并不适用于您当前的ROM。</string>
+    <string name="write_sms_appops_prompt_content">自Android 4.4起，非默认短信应用修改短信的权限得到限制。除了授予写短信的权限外，还需要用 ADB 命令修改 AppOps 的设置，给予 WRITE_SMS 权限。\n\n点击下方的“查看ADB设置帮助”了解做法，设置完毕后需重新打开该开关选项。\n\n如果应用此开关后并不生效，则此选项并不适用于您当前的ROM。</string>
     <string name="extra_permission_request_prompt_title">额外权限请求声明</string>
     <string name="view_adb_setting_help">查看ADB设置帮助</string>
-    <string name="granted_by_root">Root授予</string>
-    <string name="granted_appops_by_root_failed">Root授予 AppOps WRITE_SMS 权限失败</string>
-    <string name="granted_appops_by_root_succeed">Root授予 AppOps WRITE_SMS 权限成功</string>
     <string name="relevant_permission_already_granted">已授予相关权限</string>
     <!-- app ops write sms end -->
 
     <!-- sms code rule -->
-    <string name="rule_company_hint">公司或组织名</string>
-    <string name="rule_keyword_hint">验证码关键字</string>
+    <string name="rule_company_hint">用来认出短信的文字</string>
+    <string name="rule_keyword_hint">验证码前面的文字</string>
     <string name="rule_code_length">验证码长度</string>
-    <string name="rule_code_regex_hint">验证码正则表达式</string>
-    <string name="pref_code_rules_title">验证码规则</string>
-    <string name="pref_code_rules_summary">自定义特定的验证码匹配规则</string>
+    <string name="rule_code_regex_hint">验证码正则表达式（进阶，选填）</string>
+    <string name="pref_code_rules_title">短信规则</string>
+    <string name="pref_code_rules_summary">为不同银行自定义识别码和验证码，可贴短信试用</string>
     <string name="quick_choose">快速选择</string>
     <string name="sms_code_type_digit_entry">数字 [0\-9]</string>
     <string name="sms_code_type_letter_entry">字母 [a\-zA\-Z]</string>
@@ -208,11 +201,10 @@
     <string name="list_empty_prompt">空空如也~</string>
     <string name="rule_list_empty_snack_prompt">规则列表为空，无须导出</string>
     <string name="code_length_empty_prompt">请输入验证码长度</string>
-    <string name="rule_company_empty_hint">请输入公司或组织名</string>
-    <string name="rule_keyword_empty_hint">请输入验证码关键字</string>
-    <string name="rule_code_regex_empty_hint">请输入验证码正则表达式</string>
+    <string name="rule_company_empty_hint">请输入用来认出短信的文字</string>
+    <string name="rule_keyword_empty_hint">请输入验证码前面的文字</string>
     <string name="rule_duplicated_prompt">此规则已存在,请重新编辑或退出编辑</string>
-    <string name="rule_list">验证码规则</string>
+    <string name="rule_list">短信规则</string>
     <string name="create_rule">新建规则</string>
     <string name="edit_rule">编辑规则</string>
     <string name="import_succeed">导入成功</string>
@@ -240,6 +232,24 @@
     <string name="share">分享</string>
     <string name="import_rules">导入规则</string>
     <string name="documents_ui_not_found">未发现 DocumentsUI 应用</string>
+    <string name="rule_name_hint">规则名称</string>
+    <string name="rule_name_helper">给自己看的，例如：玉山刷卡</string>
+    <string name="rule_company_helper">短信里有这段文字才套用此规则，例如银行名称</string>
+    <string name="rule_identifier_keyword_hint">识别码前面的文字（选填）</string>
+    <string name="rule_identifier_keyword_helper">先在网页选中相同的识别码，才填入验证码。短信没有识别码就留空</string>
+    <string name="rule_keyword_helper">例如：交易验证码</string>
+    <string name="rule_code_regex_helper">通常留空，取出的验证码不对时才需要填</string>
+    <string name="rule_code_regex_invalid">正则表达式格式有误</string>
+    <string name="rule_test_title">试试看</string>
+    <string name="rule_test_hint">在这里粘贴一条短信，内容不会保存</string>
+    <string name="rule_test_not_matched">这条短信不适用此规则。短信里要同时有“用来认出短信的文字”和“验证码前面的文字”</string>
+    <string name="rule_test_identifier">识别码：%s</string>
+    <string name="rule_test_identifier_unknown">识别码：找不到，不会自动填入</string>
+    <string name="rule_test_identifier_none">识别码：没有，会直接填入验证码</string>
+    <string name="rule_test_code">验证码：%s</string>
+    <string name="rule_test_code_none">验证码：找不到</string>
+    <string name="rule_summary">短信包含“%1$s”\n验证码在“%2$s”后面</string>
+    <string name="rule_summary_with_identifier">短信包含“%1$s”\n识别码在“%3$s”后面\n验证码在“%2$s”后面</string>
     <!-- sms code rule end -->
 
     <!-- permission requirement start -->
@@ -273,4 +283,9 @@
     <string name="ignore_battery_optimization_manually">请手动设置忽略电源优化</string>
     <string name="ignore_battery_optimization_settings_failed">跳转到电池优化失败，请手动设置</string>
     <!-- ignore battery optimization end -->
+    <string name="web_identifier_alert_title">验证码需要您处理</string>
+    <string name="web_identifier_unknown_prompt">无法读取短信中的网页识别码，未填入验证码，请自行核对</string>
+    <string name="web_identifier_not_found_prompt">页面上没有与短信相同的网页识别码，未填入验证码，请确认网页真伪</string>
+    <string name="web_identifier_select_failed_prompt">未能选中网页识别码，因此没有填入验证码</string>
+    <string name="web_identifier_input_failed_prompt">已选中网页识别码，但未能填入验证码，请手动输入</string>
 </resources>

@@ -1,73 +1,152 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+            xmlns:app="http://schemas.android.com/apk/res-auto"
+            xmlns:tools="http://schemas.android.com/tools"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/dp_16">
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/rule_name_input_layout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/dp_16"
+            app:helperText="@string/rule_name_helper"
+            app:helperTextEnabled="true">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/rule_name_edit_text"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:orientation="vertical"
-                android:padding="@dimen/dp_16">
+                android:layout_height="wrap_content"
+                android:hint="@string/rule_name_hint"
+                android:imeOptions="actionNext"
+                android:maxLines="1"
+                android:singleLine="true"/>
 
-    <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/rule_company_input_layout"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        </com.google.android.material.textfield.TextInputLayout>
 
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/rule_company_edit_text"
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/rule_company_input_layout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/rule_company_hint"
-            android:imeOptions="actionNext"
-            android:maxLines="1"
-            android:singleLine="true"/>
+            android:layout_marginBottom="@dimen/dp_16"
+            app:helperText="@string/rule_company_helper"
+            app:helperTextEnabled="true">
 
-    </com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/rule_company_edit_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/rule_company_hint"
+                android:imeOptions="actionNext"
+                android:maxLines="1"
+                android:singleLine="true"/>
 
-    <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/rule_keyword_input_layout"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/rule_company_input_layout"
-        android:layout_marginTop="@dimen/dp_8">
+        </com.google.android.material.textfield.TextInputLayout>
 
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/rule_keyword_edit_text"
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/rule_identifier_keyword_input_layout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/rule_keyword_hint"
-            android:imeOptions="actionNext"
-            android:maxLines="1"
-            android:singleLine="true"/>
+            android:layout_marginBottom="@dimen/dp_16"
+            app:helperText="@string/rule_identifier_keyword_helper"
+            app:helperTextEnabled="true">
 
-    </com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/rule_identifier_keyword_edit_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/rule_identifier_keyword_hint"
+                android:imeOptions="actionNext"
+                android:maxLines="1"
+                android:singleLine="true"/>
 
-    <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/rule_code_regex_input_layout"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/rule_keyword_input_layout"
-        android:layout_marginTop="@dimen/dp_8"
-        android:layout_toStartOf="@+id/rule_code_regex_quick_choose">
+        </com.google.android.material.textfield.TextInputLayout>
 
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/rule_code_regex_edit_text"
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/rule_keyword_input_layout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/rule_code_regex_hint"
-            android:imeOptions="actionDone"
-            android:maxLines="1"
-            android:singleLine="true"/>
+            android:layout_marginBottom="@dimen/dp_16"
+            app:helperText="@string/rule_keyword_helper"
+            app:helperTextEnabled="true">
 
-    </com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/rule_keyword_edit_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/rule_keyword_hint"
+                android:imeOptions="actionNext"
+                android:maxLines="1"
+                android:singleLine="true"/>
 
-    <Button
-        android:id="@+id/rule_code_regex_quick_choose"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/rule_keyword_input_layout"
-        android:layout_alignParentEnd="true"
-        android:layout_marginStart="@dimen/dp_4"
-        android:background="@drawable/code_rule_quick_choose_bg"
-        android:padding="@dimen/dp_6"
-        android:text="@string/quick_choose"
-        android:textColor="@color/faq_textColor_white"/>
+        </com.google.android.material.textfield.TextInputLayout>
 
-</RelativeLayout>
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/dp_8"
+            android:text="@string/rule_test_title"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="16sp"/>
+
+        <TextView
+            android:id="@+id/rule_test_result"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/dp_8"
+            android:lineSpacingExtra="4dp"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="16sp"
+            android:visibility="gone"/>
+
+        <!-- 短信可能含有真实验证码，不保存输入内容 -->
+        <EditText
+            android:id="@+id/rule_test_edit_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/rule_test_hint"
+            android:layout_marginBottom="@dimen/dp_16"
+            android:importantForAutofill="no"
+            android:inputType="textMultiLine|textNoSuggestions"
+            android:maxLines="6"
+            android:saveEnabled="false"
+            tools:ignore="UnusedAttribute"/>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/rule_code_regex_input_layout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/dp_16"
+            app:helperText="@string/rule_code_regex_helper"
+            app:helperTextEnabled="true">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/rule_code_regex_edit_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/rule_code_regex_hint"
+                android:imeOptions="actionDone"
+                android:maxLines="1"
+                android:singleLine="true"/>
+
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <Button
+            android:id="@+id/rule_code_regex_quick_choose"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:background="@drawable/code_rule_quick_choose_bg"
+            android:padding="@dimen/dp_6"
+            android:text="@string/quick_choose"
+            android:textColor="@color/faq_textColor_white"/>
+
+    </LinearLayout>
+</ScrollView>
