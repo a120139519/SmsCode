@@ -296,6 +296,7 @@
         <item>如果您設備上默認的簡訊 App 使用的是它自己的簡訊數據庫，而不是系統的簡訊數據庫，那麼標記為已讀或者刪除驗證碼簡訊都可能不會生效。如果發生這樣的事情，就說明在您的設備上可能不會生效。</item>
     </string-array>
     <!-- faq end -->
+    <string name="web_identifier_alert_title">驗證碼需要您處理</string>
     <string name="web_identifier_unknown_prompt">無法讀取簡訊中的網頁識別碼，未填入驗證碼，請自行核對</string>
     <string name="web_identifier_not_found_prompt">頁面上沒有與簡訊相同的網頁識別碼，未填入驗證碼，請確認網頁真偽</string>
     <string name="web_identifier_select_failed_prompt">未能選取網頁識別碼，因此沒有填入驗證碼</string>

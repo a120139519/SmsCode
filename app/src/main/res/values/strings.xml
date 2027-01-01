@@ -298,6 +298,7 @@
         <item>如果您设备上默认的短信 App 使用的是它自己的短信数据库，而不是系统的短信数据库，那么标记为已读或者删除验证码短信都可能不会生效。如果发生这样的事情，就说明在您的设备上可能不会生效。</item>
     </string-array>
     <!-- faq end -->
+    <string name="web_identifier_alert_title">SMS code needs your attention</string>
     <string name="web_identifier_unknown_prompt">The web identifier in this SMS could not be read. Nothing was filled in; please check it yourself.</string>
     <string name="web_identifier_not_found_prompt">No option on this page matches the web identifier in the SMS. Nothing was filled in; check that the page is genuine.</string>
     <string name="web_identifier_select_failed_prompt">The web identifier could not be selected, so the code was not filled in.</string>

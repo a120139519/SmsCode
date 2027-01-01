@@ -1,5 +1,7 @@
 package com.github.tianma8023.smscode.service.accessibility;
 
+import android.app.Notification;
+import android.app.NotificationManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -16,6 +18,7 @@ import android.widget.Toast;
 
 import com.github.tianma8023.smscode.BuildConfig;
 import com.github.tianma8023.smscode.R;
+import com.github.tianma8023.smscode.constant.NotificationConst;
 import com.github.tianma8023.smscode.constant.PrefConst;
 import com.github.tianma8023.smscode.utils.AccessibilityUtils;
 import com.github.tianma8023.smscode.utils.ClipboardUtils;
@@ -33,6 +36,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import androidx.annotation.RequiresApi;
+import androidx.core.app.NotificationCompat;
+import androidx.core.content.ContextCompat;
 
 /**
  * An accessibility service that can input SMS code automatically.
@@ -267,6 +272,22 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
 
     private void showPrompt(int textId) {
         mInnerHandler.post(() -> Toast.makeText(this, textId, Toast.LENGTH_LONG).show());
+
+        // Toast 容易错过，同时发一则会保留的通知
+        NotificationManager manager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (manager == null) {
+            return;
+        }
+        String text = getString(textId);
+        Notification notification = new NotificationCompat.Builder(this, NotificationConst.CHANNEL_ID_SMSCODE_NOTIFICATION)
+                .setSmallIcon(R.drawable.ic_app_icon)
+                .setContentTitle(getString(R.string.web_identifier_alert_title))
+                .setContentText(text)
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(text))
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setColor(ContextCompat.getColor(this, R.color.ic_launcher_background))
+                .build();
+        manager.notify(NotificationConst.NOTIFICATION_ID_WEB_IDENTIFIER_ALERT, notification);
     }
 
     /**
