@@ -27,6 +27,7 @@ import com.github.tianma8023.smscode.entity.SmsCodeRule;
 import com.github.tianma8023.smscode.event.Event;
 import com.github.tianma8023.smscode.event.XEventBus;
 import com.github.tianma8023.smscode.utils.SmsCodeUtils;
+import com.github.tianma8023.smscode.utils.SmsRuleGenerator;
 import com.github.tianma8023.smscode.utils.SmsRuleParser;
 import com.github.tianma8023.smscode.utils.Utils;
 import com.github.tianma8023.smscode.utils.WebIdentifierParser;
@@ -36,6 +37,7 @@ import com.google.android.material.textfield.TextInputEditText;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -78,6 +80,9 @@ public class RuleEditFragment extends Fragment {
 
     @BindView(R.id.rule_test_result)
     TextView mTestResultView;
+
+    @BindView(R.id.rule_generate_button)
+    Button mGenerateButton;
 
     @BindView(R.id.rule_company_edit_text)
     TextInputEditText mCompanyEditText;
@@ -128,6 +133,8 @@ public class RuleEditFragment extends Fragment {
         mActivity = getActivity();
         mQuickChooseBtn.setOnClickListener(v -> showQuickChooseDialog());
 
+        mGenerateButton.setOnClickListener(v -> chooseCode());
+
         mCodeRegexEditText.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_DONE) {
                 saveIfValid();
@@ -173,6 +180,75 @@ public class RuleEditFragment extends Fragment {
         } else {
             loadTemplate();
         }
+    }
+
+    /** 让用户指出短信里的验证码，再指出识别码，然后产生规则 */
+    private void chooseCode() {
+        String sms = getText(mTestEditText);
+        if (sms.trim().isEmpty()) {
+            showToast(R.string.rule_generate_sms_empty);
+            return;
+        }
+        List<SmsRuleGenerator.Token> codes = SmsRuleGenerator.findCodes(sms);
+        if (codes.isEmpty()) {
+            showToast(R.string.rule_generate_no_code);
+            return;
+        }
+        List<String> items = new ArrayList<>();
+        for (SmsRuleGenerator.Token code : codes) {
+            items.add(code.text);
+        }
+        new MaterialDialog.Builder(mActivity)
+                .title(R.string.rule_generate_choose_code)
+                .items(items)
+                .itemsCallback((dialog, view, position, text) -> chooseIdentifier(sms, codes.get(position)))
+                .negativeText(R.string.cancel)
+                .show();
+    }
+
+    private void chooseIdentifier(String sms, SmsRuleGenerator.Token code) {
+        List<SmsRuleGenerator.Token> identifiers = SmsRuleGenerator.findIdentifiers(sms, code);
+        if (identifiers.isEmpty()) {
+            generateRule(sms, code, null);
+            return;
+        }
+        List<String> items = new ArrayList<>();
+        for (SmsRuleGenerator.Token identifier : identifiers) {
+            items.add(identifier.text);
+        }
+        items.add(getString(R.string.rule_generate_no_identifier));
+        new MaterialDialog.Builder(mActivity)
+                .title(R.string.rule_generate_choose_identifier)
+                .items(items)
+                .itemsCallback((dialog, view, position, text) -> generateRule(sms, code,
+                        position < identifiers.size() ? identifiers.get(position) : null))
+                .negativeText(R.string.cancel)
+                .show();
+    }
+
+    private void generateRule(String sms, SmsRuleGenerator.Token code, SmsRuleGenerator.Token identifier) {
+        SmsCodeRule rule = SmsRuleGenerator.generate(sms, code, identifier);
+        if (rule == null) {
+            showToast(R.string.rule_generate_failed);
+            return;
+        }
+        if (getTrimmedText(mNameEditText).isEmpty()) {
+            mNameEditText.setText(rule.getName());
+        }
+        mCompanyEditText.setText(rule.getCompany());
+        mIdentifierKeywordEditText.setText(rule.getIdentifierKeyword());
+        mKeywordEditText.setText(rule.getCodeKeyword());
+        mCodeRegexEditText.setText("");
+        if (rule.getCompany().isEmpty()) {
+            mCompanyEditText.requestFocus();
+            showToast(R.string.rule_generate_company_needed);
+        } else {
+            showToast(R.string.rule_generate_done);
+        }
+    }
+
+    private void showToast(@StringRes int textId) {
+        Toast.makeText(mActivity, textId, Toast.LENGTH_LONG).show();
     }
 
     private void showQuickChooseDialog() {

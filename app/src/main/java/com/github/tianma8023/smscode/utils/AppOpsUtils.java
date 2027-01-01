@@ -14,13 +14,11 @@ public final class AppOpsUtils {
 
     private static final Method sCheckOpMethod;
     private static final Method sNoteOpMethod;
-    private static final Method sSetModeMethod;
 
     static {
         Class<AppOpsManager> cls = AppOpsManager.class;
         sCheckOpMethod = ReflectionUtils.getDeclaredMethod(cls, "checkOpNoThrow", int.class, int.class, String.class);
         sNoteOpMethod = ReflectionUtils.getDeclaredMethod(cls, "noteOpNoThrow", int.class, int.class, String.class);
-        sSetModeMethod = ReflectionUtils.getDeclaredMethod(cls, "setMode", int.class, int.class, String.class, int.class);
     }
 
     private AppOpsUtils() { }
@@ -47,8 +45,4 @@ public final class AppOpsUtils {
         return noteOp(context, opCode, uid, packageName);
     }
 
-    public static void allowOp(Context context, int opCode, int uid, String packageName) {
-        AppOpsManager appOpsManager = getAppOpsManager(context);
-        ReflectionUtils.invoke(sSetModeMethod, appOpsManager, opCode, uid, packageName, AppOpsManager.MODE_ALLOWED);
-    }
 }

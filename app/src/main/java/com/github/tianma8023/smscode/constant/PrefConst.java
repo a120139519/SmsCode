@@ -65,6 +65,9 @@ public interface PrefConst {
     boolean ENABLE_AUTO_INPUT_CODE_DEFAULT = false;
     String ACCESSIBILITY_SERVICE = "pref_accessibility_service";
 
+    String REMEMBERED_INPUTS = "pref_remembered_inputs";
+    int MAX_REMEMBERED_INPUTS_COUNT = 100;
+
     String FOCUS_MODE = "pref_focus_mode";
     String FOCUS_MODE_AUTO = "focus_mode_auto";
     String FOCUS_MODE_MANUAL = "focus_mode_manual";

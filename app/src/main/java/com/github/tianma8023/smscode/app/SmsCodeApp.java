@@ -11,7 +11,6 @@ import com.github.tianma8023.smscode.constant.NotificationConst;
 import com.github.tianma8023.smscode.db.DBManager;
 import com.github.tianma8023.smscode.utils.CrashHandler;
 import com.github.tianma8023.smscode.utils.XLog;
-import com.tencent.bugly.crashreport.CrashReport;
 
 
 import androidx.annotation.RequiresApi;
@@ -25,10 +24,6 @@ public class SmsCodeApp extends Application {
         initXLog();
 
         initCrashHandler();
-
-//        initUmengAnalyze();
-
-        initBugly();
 
         initNotificationChannel();
 
@@ -56,20 +51,6 @@ public class SmsCodeApp extends Application {
         if (manager != null) {
             manager.createNotificationChannel(channel);
         }
-    }
-
-    // umeng analyze initialization
-//    private void initUmengAnalyze() {
-//        UMConfigure.init(this, UMConfigure.DEVICE_TYPE_PHONE, "");
-//        UMConfigure.setLogEnabled(BuildConfig.DEBUG);
-//
-//        MobclickAgent.setScenarioType(this, MobclickAgent.EScenarioType.E_DUM_NORMAL);
-//        MobclickAgent.setCatchUncaughtExceptions(false);
-//    }
-
-    // tencent bugly initialization
-    private void initBugly() {
-        CrashReport.initCrashReport(getApplicationContext(), "333c9e49e5", BuildConfig.DEBUG);
     }
 
     private void initXLog() {

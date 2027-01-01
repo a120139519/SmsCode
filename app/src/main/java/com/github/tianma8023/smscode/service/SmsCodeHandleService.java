@@ -29,15 +29,16 @@ import com.github.tianma8023.smscode.R;
 import com.github.tianma8023.smscode.constant.NotificationConst;
 import com.github.tianma8023.smscode.constant.PrefConst;
 import com.github.tianma8023.smscode.db.DBManager;
+import com.github.tianma8023.smscode.entity.SmsCodeRule;
 import com.github.tianma8023.smscode.entity.SmsMsg;
 import com.github.tianma8023.smscode.service.accessibility.SmsCodeAutoInputService;
 import com.github.tianma8023.smscode.utils.ClipboardUtils;
 import com.github.tianma8023.smscode.utils.SPUtils;
+import com.github.tianma8023.smscode.utils.RecentCodes;
 import com.github.tianma8023.smscode.utils.SmsCodeUtils;
-import com.github.tianma8023.smscode.utils.StringUtils;
+import com.github.tianma8023.smscode.utils.SmsRuleParser;
 import com.github.tianma8023.smscode.utils.XLog;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -62,11 +63,12 @@ public class SmsCodeHandleService extends Service {
     private static final int MSG_DELETE_SMS = 2;
     private static final int MSG_MARK_AS_READ = 3;
     private static final int MSG_RECORD_SMS_MSG = 4;
-    private static final int MSG_AUTO_INPUT_CODE = 5;
     private static final int MSG_SHOW_CODE_NOTIFICATION = 7;
     private static final int MSG_CANCEL_NOTIFICATION = 8;
     private static final int MSG_QUIT_QUEUE = 9;
     private static final int MSG_WAIT_FOR_QUIT = 10;
+
+    private static final RecentCodes sRecentCodes = new RecentCodes();
 
     private AtomicInteger mPreQuitQueueCount;
     private static final int DEFAULT_QUIT_COUNT = 0;
@@ -141,37 +143,24 @@ public class SmsCodeHandleService extends Service {
         String msgBody = smsMsg.getBody();
         long date = smsMsg.getDate();
 
-        String lastSender = SPUtils.getLastSmsSender(this);
-        long lastDate = SPUtils.getLastSmsDate(this);
-
-        // save last sender & date
-        SPUtils.setLastSmsDate(this, date);
-        SPUtils.setLastSmsSender(this, sender);
-
-        if (Math.abs(date - lastDate) <= 5000 && lastSender.equals(sender)) {
-            // duplicate SMS message
-            XLog.d("Duplicate SMS, exiting");
-            return false;
-        }
-
-        if (BuildConfig.DEBUG) {
-            XLog.i("Sender: {}", sender);
-            XLog.i("Body: {}", msgBody);
-        } else {
-            XLog.i("Sender: {}", StringUtils.escape(sender));
-            XLog.i("Body: {}", StringUtils.escape(msgBody));
-        }
-
         if (TextUtils.isEmpty(msgBody)) {
             return false;
         }
-        String smsCode = SmsCodeUtils.parseSmsCodeIfExists(this, msgBody);
+        List<SmsCodeRule> rules = DBManager.get(this).queryAllSmsCodeRules();
+        String smsCode = SmsCodeUtils.parseSmsCode(this, rules, msgBody);
 
         if (TextUtils.isEmpty(smsCode)) { // Not SMS code msg.
             return false;
         }
 
-        XLog.i("Sms code: {}", smsCode);
+        // 同一条短信可能同时从广播和短信数据库读到，内容不同的短信则都要处理
+        if (sRecentCodes.isDuplicate(sender, smsCode, date)) {
+            XLog.d("Duplicate SMS, exiting");
+            return false;
+        }
+
+        // 日志会写入文件，不记录短信内容和验证码
+        XLog.i("SMS code found");
         smsMsg.setSmsCode(smsCode);
         smsMsg.setCompany(SmsCodeUtils.parseCompany(msgBody));
 
@@ -192,8 +181,7 @@ public class SmsCodeHandleService extends Service {
 
         // 是否自动输入
         if (autoInputEnabled) {
-            Message autoInputMsg = workerHandler.obtainMessage(MSG_AUTO_INPUT_CODE, smsMsg);
-            workerHandler.sendMessage(autoInputMsg);
+            SmsCodeAutoInputService.start(smsCode, SmsRuleParser.parseWebIdentifier(rules, msgBody));
         }
 
         // 是否显示通知
@@ -225,15 +213,7 @@ public class SmsCodeHandleService extends Service {
 
         // 是否拦截验证码短信通知
         if (SPUtils.blockNotificationEnabled(this)) {
-            // block sms notification
-            uiHandler.postDelayed(() -> {
-                Intent intent = new Intent(NotificationMonitorService.ACTION_BLOCK_SMS_NOTIFICATION);
-                intent.putExtra(NotificationMonitorService.EXTRA_KEY_SMS_MSG, smsMsg);
-                sendBroadcast(intent);
-            }, 500);
-            Intent intent = new Intent(NotificationMonitorService.ACTION_BLOCK_SMS_NOTIFICATION);
-            intent.putExtra(NotificationMonitorService.EXTRA_KEY_SMS_MSG, smsMsg);
-            sendBroadcast(intent);
+            NotificationMonitorService.blockSmsNotification(smsMsg);
         }
 
         return true;
@@ -276,11 +256,6 @@ public class SmsCodeHandleService extends Service {
                     recordSmsMsg((SmsMsg) msg.obj);
                     break;
                 }
-                case MSG_AUTO_INPUT_CODE: {
-                    SmsMsg smsMsg = (SmsMsg) msg.obj;
-                    handleAutoInputCode(smsMsg.getSmsCode(), SmsCodeUtils.parseWebIdentifier(SmsCodeHandleService.this, smsMsg.getBody()));
-                    break;
-                }
                 case MSG_SHOW_CODE_NOTIFICATION: {
                     showCodeNotification((SmsMsg) msg.obj);
                     break;
@@ -306,15 +281,6 @@ public class SmsCodeHandleService extends Service {
 
     private void copyToClipboard(String smsCode) {
         ClipboardUtils.copyToClipboard(this, smsCode);
-    }
-
-    private void handleAutoInputCode(String smsCode, String webIdentifier) {
-        // start auto input
-        Intent intent = new Intent(SmsCodeAutoInputService.ACTION_START_AUTO_INPUT);
-        intent.putExtra(SmsCodeAutoInputService.EXTRA_KEY_SMS_CODE, smsCode);
-        intent.putExtra(SmsCodeAutoInputService.EXTRA_KEY_WEB_IDENTIFIER, webIdentifier);
-        intent.setPackage(getPackageName());
-        sendBroadcast(intent);
     }
 
     private void showToast(String smsCode) {
@@ -398,15 +364,7 @@ public class SmsCodeHandleService extends Service {
             dm.addSmsMsg(smsMsg);
             XLog.d("Add SMS message record succeed");
 
-            List<SmsMsg> smsMsgList = dm.queryAllSmsMsg();
-            if (smsMsgList.size() > PrefConst.MAX_SMS_RECORDS_COUNT_DEFAULT) {
-                List<SmsMsg> outdatedMsgList = new ArrayList<>();
-                for (int i = PrefConst.MAX_SMS_RECORDS_COUNT_DEFAULT; i < smsMsgList.size(); i++) {
-                    outdatedMsgList.add(smsMsgList.get(i));
-                }
-                dm.removeSmsMsgList(outdatedMsgList);
-                XLog.d("Remove outdated SMS message records succeed");
-            }
+            dm.removeOutdatedSmsMsg(PrefConst.MAX_SMS_RECORDS_COUNT_DEFAULT);
         } catch (Exception e) {
             XLog.e("Add SMS message record failed", e);
         }
@@ -425,12 +383,13 @@ public class SmsCodeHandleService extends Service {
         int notificationId = smsMsg.hashCode();
 
         Intent copyCodeIntent = CopyCodeService.createCopyCodeIntent(this, smsCode);
+        // 每条通知用不同的请求码，否则点旧通知会复制到新的验证码
         PendingIntent contentIntent = PendingIntent.getService(this,
-                0,
+                notificationId,
                 copyCodeIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT);
 
-        Intent stopServiceIntent = new Intent(ACTION_STOP_HANDLE_SERVICE);
+        Intent stopServiceIntent = new Intent(ACTION_STOP_HANDLE_SERVICE).setPackage(getPackageName());
         PendingIntent deleteIntent = PendingIntent.getBroadcast(this,
                 0, stopServiceIntent, PendingIntent.FLAG_UPDATE_CURRENT);
 

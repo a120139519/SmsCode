@@ -21,8 +21,8 @@ android {
         minSdkVersion 21
         // 不要升到 37：Android 17 会让目标版本为 37 的应用延迟读到验证码短信
         targetSdkVersion 29
-        versionCode 27
-        versionName "1.8.4"
+        versionCode 28
+        versionName "1.9.0"
         resConfigs "en", "zh-rCN", "zh-rTW"
 //        archivesBaseName = "SmsCode-v$versionName-${releaseTime()}"
     }
@@ -86,10 +86,6 @@ android {
         }
     }
 
-    productFlavors.all { flavor ->
-        flavor.manifestPlaceholders = [UMENG_CHANNEL_NAME: name]
-    }
-
     buildFeatures {
         buildConfig true
     }
@@ -120,19 +116,12 @@ dependencies {
     // Material Dialogs
     implementation 'com.afollestad.material-dialogs:core:0.9.6.0'
 
-    // umeng analyze
-//    implementation 'com.umeng.sdk:common:latest.integration'
-//    implementation 'com.umeng.sdk:analytics:latest.integration'
-
     // AndPermission
     implementation 'com.yanzhenjie:permission:2.0.0-rc12'
 
     // logback android
     implementation 'org.slf4j:slf4j-api:1.7.25'
     implementation 'com.github.tony19:logback-android:1.1.1-12'
-
-    // tencent bugly
-    implementation 'com.tencent.bugly:crashreport:2.8.6.0'
 
     // EventBus
     implementation 'org.greenrobot:eventbus:3.1.1'

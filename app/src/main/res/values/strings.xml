@@ -242,7 +242,7 @@
     <string name="rule_keyword_helper">e.g. verification code</string>
     <string name="rule_code_regex_helper">Leave empty unless the code is extracted incorrectly</string>
     <string name="rule_code_regex_invalid">This regular expression is invalid</string>
-    <string name="rule_test_title">Test</string>
+    <string name="rule_test_title">Paste an SMS (to create a rule or test it)</string>
     <string name="rule_test_hint">Paste an SMS here. It will not be saved</string>
     <string name="rule_test_not_matched">This SMS does not match the rule. It must contain the text that identifies the SMS and the text before the SMS code</string>
     <string name="rule_test_identifier">Web identifier: %s</string>
@@ -313,4 +313,18 @@
     <string name="web_identifier_not_found_prompt">No option on this page matches the web identifier in the SMS. Nothing was filled in; check that the page is genuine.</string>
     <string name="web_identifier_select_failed_prompt">The web identifier could not be selected, so the code was not filled in.</string>
     <string name="web_identifier_input_failed_prompt">The web identifier is selected, but the code could not be filled in. Please enter it yourself.</string>
+    <string name="auto_input_remembered_prompt">Input box remembered. It will be filled automatically next time</string>
+    <string name="pref_remembered_inputs_title">Remembered input boxes</string>
+    <string name="pref_remembered_inputs_none">None yet. If no input box is found, type the code once to remember it</string>
+    <string name="pref_remembered_inputs_summary">%d remembered. Tap to clear all</string>
+    <string name="clear_remembered_inputs_prompt">You will need to type the code once more on those pages.</string>
+    <string name="rule_generate">Create rule from this SMS</string>
+    <string name="rule_generate_sms_empty">Paste an SMS first</string>
+    <string name="rule_generate_no_code">Nothing in this SMS looks like a code</string>
+    <string name="rule_generate_choose_code">Which one is the SMS code?</string>
+    <string name="rule_generate_choose_identifier">Which one is the identifier to select on the web page?</string>
+    <string name="rule_generate_no_identifier">No identifier</string>
+    <string name="rule_generate_done">Rule created. Check the result below before saving</string>
+    <string name="rule_generate_company_needed">Also fill in the text that identifies the SMS, such as the bank name</string>
+    <string name="rule_generate_failed">Could not create a rule. Fill in the text before the code yourself</string>
 </resources>

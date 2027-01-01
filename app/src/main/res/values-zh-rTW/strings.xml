@@ -240,7 +240,7 @@
     <string name="rule_keyword_helper">例如：交易驗證碼</string>
     <string name="rule_code_regex_helper">通常留空，取出的驗證碼不對時才需要填</string>
     <string name="rule_code_regex_invalid">正則表達式格式有誤</string>
-    <string name="rule_test_title">試試看</string>
+    <string name="rule_test_title">貼上簡訊（可自動產生規則，也可測試）</string>
     <string name="rule_test_hint">在這裡貼上一則簡訊，內容不會儲存</string>
     <string name="rule_test_not_matched">這則簡訊不適用此規則。簡訊裡要同時有「用來認出簡訊的文字」和「驗證碼前面的文字」</string>
     <string name="rule_test_identifier">識別碼：%s</string>
@@ -311,4 +311,18 @@
     <string name="web_identifier_not_found_prompt">頁面上沒有與簡訊相同的網頁識別碼，未填入驗證碼，請確認網頁真偽</string>
     <string name="web_identifier_select_failed_prompt">未能選取網頁識別碼，因此沒有填入驗證碼</string>
     <string name="web_identifier_input_failed_prompt">已選取網頁識別碼，但未能填入驗證碼，請手動輸入</string>
+    <string name="auto_input_remembered_prompt">已記住這個輸入框，下次會自動填入</string>
+    <string name="pref_remembered_inputs_title">記住的輸入框</string>
+    <string name="pref_remembered_inputs_none">還沒有。找不到輸入框時，自己填一次就會記住</string>
+    <string name="pref_remembered_inputs_summary">已記住 %d 個，點一下可以全部清除</string>
+    <string name="clear_remembered_inputs_prompt">清除後，這些頁面需要再自己填一次才會記住。</string>
+    <string name="rule_generate">從這則簡訊產生規則</string>
+    <string name="rule_generate_sms_empty">請先貼上一則簡訊</string>
+    <string name="rule_generate_no_code">這則簡訊裡找不到像驗證碼的內容</string>
+    <string name="rule_generate_choose_code">哪一段是驗證碼？</string>
+    <string name="rule_generate_choose_identifier">哪一段是要在網頁選的識別碼？</string>
+    <string name="rule_generate_no_identifier">沒有識別碼</string>
+    <string name="rule_generate_done">規則已產生，請確認下方結果後再儲存</string>
+    <string name="rule_generate_company_needed">請再填上「用來認出簡訊的文字」，例如銀行名稱</string>
+    <string name="rule_generate_failed">沒辦法自動產生，請自己填寫「驗證碼前面的文字」</string>
 </resources>

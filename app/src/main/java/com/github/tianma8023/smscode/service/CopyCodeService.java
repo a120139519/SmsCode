@@ -58,6 +58,7 @@ public class CopyCodeService extends Service {
     private void sendStopHandleServiceBroadcast(Context context) {
         Intent intent = new Intent();
         intent.setAction(SmsCodeHandleService.ACTION_STOP_HANDLE_SERVICE);
+        intent.setPackage(context.getPackageName());
         context.sendBroadcast(intent);
     }
 }
