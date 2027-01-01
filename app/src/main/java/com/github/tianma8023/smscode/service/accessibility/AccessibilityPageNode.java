@@ -12,10 +12,21 @@ import android.widget.RadioButton;
  */
 class AccessibilityPageNode implements PageNode {
 
-    private final AccessibilityNodeInfo mNodeInfo;
+    private static final int CHECKED_STATE_TRUE = 1;
+    private static final String EXTRA_CHECKED =
+            "androidx.view.accessibility.AccessibilityNodeInfoCompat.CHECKED_KEY";
 
-    AccessibilityPageNode(AccessibilityNodeInfo nodeInfo) {
+    private final AccessibilityNodeInfo mNodeInfo;
+    private final int mDepth;
+
+    AccessibilityPageNode(AccessibilityNodeInfo nodeInfo, int depth) {
         mNodeInfo = nodeInfo;
+        mDepth = depth;
+    }
+
+    @Override
+    public int getDepth() {
+        return mDepth;
     }
 
     AccessibilityNodeInfo getNodeInfo() {
@@ -23,7 +34,21 @@ class AccessibilityPageNode implements PageNode {
     }
 
     boolean isChecked() {
-        return mNodeInfo.isChecked();
+        // 新版 Chromium 在 Android 16 以前把选取状态放在 extras，没有设置 isChecked
+        return mNodeInfo.isChecked() || getCheckedState() == CHECKED_STATE_TRUE
+                || mNodeInfo.getExtras().getInt(EXTRA_CHECKED) == CHECKED_STATE_TRUE;
+    }
+
+    /** Android 16 新增的 getChecked()，编译所用的 SDK 还没有 */
+    private int getCheckedState() {
+        if (Build.VERSION.SDK_INT < 36) {
+            return 0;
+        }
+        try {
+            return (Integer) AccessibilityNodeInfo.class.getMethod("getChecked").invoke(mNodeInfo);
+        } catch (ReflectiveOperationException e) {
+            return 0;
+        }
     }
 
     boolean isPassword() {
@@ -62,9 +87,8 @@ class AccessibilityPageNode implements PageNode {
 
     @Override
     public boolean isRadioButton() {
-        // WebView 会把网页的单选按钮也标为 android.widget.RadioButton
-        return mNodeInfo.isCheckable()
-                && TextUtils.equals(RadioButton.class.getName(), mNodeInfo.getClassName());
+        // 浏览器会把网页的单选按钮也标为 android.widget.RadioButton，但新版 Chromium 不再设置 isCheckable
+        return TextUtils.equals(RadioButton.class.getName(), mNodeInfo.getClassName());
     }
 
     @Override

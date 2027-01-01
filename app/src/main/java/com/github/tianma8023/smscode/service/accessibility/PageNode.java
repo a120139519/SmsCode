@@ -13,6 +13,9 @@ interface PageNode {
     /** 控件或网页元素的 id，没有则为空字符串 */
     String getViewId();
 
+    /** 在页面节点树里的层级，越里面越大 */
+    int getDepth();
+
     boolean isRadioButton();
 
     boolean isButton();

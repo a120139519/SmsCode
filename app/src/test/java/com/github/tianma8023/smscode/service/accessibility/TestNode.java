@@ -9,6 +9,7 @@ class TestNode implements PageNode {
     private boolean focused;
     private boolean numeric;
     private int maxLength = -1;
+    private int depth;
 
     private TestNode(String type, String label) {
         this.type = type;
@@ -55,6 +56,11 @@ class TestNode implements PageNode {
         return this;
     }
 
+    TestNode depth(int depth) {
+        this.depth = depth;
+        return this;
+    }
+
     TestNode max(int maxLength) {
         this.maxLength = maxLength;
         return this;
@@ -73,6 +79,11 @@ class TestNode implements PageNode {
     @Override
     public String getViewId() {
         return viewId;
+    }
+
+    @Override
+    public int getDepth() {
+        return depth;
     }
 
     @Override

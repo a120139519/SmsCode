@@ -50,6 +50,8 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
 
     /** 短信到达后，等待用户打开验证页面的时间 */
     private static final int PAGE_TIMEOUT = 30000;
+    /** 银行短信常比验证视窗先到。识别码必须完全相同才会填，因此可以等久一点 */
+    private static final int WEB_IDENTIFIER_PAGE_TIMEOUT = 60000;
     /** 页面有变化时会立即重新读取，这里是没收到变化通知时的间隔 */
     private static final int POLL_INTERVAL = 1000;
     /** 两次读取之间至少相隔的时间，避免动画等连续变化时读得太频繁 */
@@ -57,10 +59,17 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
     /** 等待较久后降低读取页面的频率 */
     private static final int SLOW_READ_DELAY = 6000;
     private static final int SLOW_READ_INTERVAL = 300;
+    private static final int MAX_INCOMPLETE_READS = 3;
     /** 没有自动填入时，等待用户自己输入验证码的时间，用来记住正确的输入框 */
     private static final int LEARN_TIMEOUT = 120000;
     /** 自动填入后，留意用户是否改填到其他输入框的时间 */
     private static final int CORRECTION_TIMEOUT = 30000;
+
+    /**
+     * 平时也要声明的事件。这种事件很少出现，不会增加耗电，但 Chrome 依此判断无障碍服务的需求：
+     * 没有声明时，Chrome 只提供精简的网页内容，单选按钮没有选取状态，点选也不起作用。
+     */
+    private static final int IDLE_EVENTS = AccessibilityEvent.TYPE_ANNOUNCEMENT;
 
     /** 等待验证码页面时才需要的事件 */
     private static final int PAGE_EVENTS = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
@@ -76,11 +85,12 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
     private static final int PROMPT_DELAY = 3000;
 
     private static final int MAX_FILL_TIMES = 2;
-    private static final int FILL_TIMEOUT = 1000;
+    private static final int FILL_TIMEOUT = 2000;
     private static final int FILL_POLL_INTERVAL = 100;
 
-    private static final int WEB_IDENTIFIER_MISMATCH_TIMEOUT = 6000;
-    private static final int WEB_IDENTIFIER_SELECT_TIMEOUT = 3000;
+    private static final int WEB_IDENTIFIER_SELECT_TIMEOUT = 10000;
+    /** 点选后这么久仍未选中，就再点一次。单选按钮重复点选不会取消 */
+    private static final int WEB_IDENTIFIER_CLICK_INTERVAL = 2000;
 
     /** 每收到一条新验证码就加一，使仍在等待页面的旧任务停止 */
     private final AtomicInteger mLatestTaskId = new AtomicInteger();
@@ -95,6 +105,9 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
     /** 最近一次读取的页面所属的应用和网站 */
     private String mPagePackage = "";
     private String mPageSite = "";
+
+    /** 最近连续几次读取时，都有元素刚好消失 */
+    private int mIncompleteReads;
 
     /** 以下只属于正在进行的任务 */
     private boolean mFromEmail;
@@ -161,14 +174,14 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
     }
 
     /**
-     * 平时不接收任何事件，等待验证码页面时才接收，以节省电量
+     * 平时几乎不接收事件，等待验证码页面时才接收，以节省电量
      */
     private void setPageEventsEnabled(boolean enabled) {
         AccessibilityServiceInfo info = getServiceInfo();
         if (info == null) {
             return;
         }
-        info.eventTypes = enabled ? PAGE_EVENTS : 0;
+        info.eventTypes = enabled ? IDLE_EVENTS | PAGE_EVENTS : IDLE_EVENTS;
         info.notificationTimeout = MIN_READ_INTERVAL;
         setServiceInfo(info);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -487,7 +500,7 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
         boolean unknown = WebIdentifierParser.UNKNOWN.equals(webIdentifier);
         WebIdentifierMatcher.Match<AccessibilityPageNode> match = null;
         long start = SystemClock.uptimeMillis();
-        long optionsShownTime = 0;
+        boolean optionsShown = false;
         boolean pageSeen = false;
         while (taskId == mLatestTaskId.get()) {
             List<AccessibilityPageNode> page = readPage();
@@ -496,21 +509,15 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
                 break;
             }
             long now = SystemClock.uptimeMillis();
-            boolean optionsShown = WebIdentifierMatcher.hasOptions(page);
+            optionsShown = WebIdentifierMatcher.hasOptions(page);
             pageSeen |= optionsShown || finder.isCandidatePage(page);
             if (unknown && pageSeen) {
                 showPrompt(R.string.web_identifier_unknown_prompt);
                 addRecord(Result.IDENTIFIER_UNKNOWN);
                 return false;
             }
-            if (!optionsShown) {
-                optionsShownTime = 0;
-            } else if (optionsShownTime == 0) {
-                optionsShownTime = now;
-            }
-            // 页面已有选项却不相符时不再等；页面还没打开时多等一会
-            if (optionsShownTime != 0 && now - optionsShownTime > WEB_IDENTIFIER_MISMATCH_TIMEOUT
-                    || now - start > PAGE_TIMEOUT) {
+            // 已有不相符的选项时也要继续等，那可能是商店页面的付款方式，银行的视窗还没出现
+            if (now - start > WEB_IDENTIFIER_PAGE_TIMEOUT) {
                 break;
             }
             waitForPageChange(POLL_INTERVAL, now - start);
@@ -526,7 +533,7 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
                 return false;
             }
             XLog.i("No option is identical to the web identifier");
-            if (optionsShownTime != 0) {
+            if (optionsShown) {
                 addRecord(Result.IDENTIFIER_NOT_FOUND);
             } else {
                 // 页面已经离开，现在看的可能是无关的页面
@@ -544,6 +551,7 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
         if (!match.option.isChecked()) {
             match.option.getNodeInfo().performAction(AccessibilityNodeInfo.ACTION_CLICK);
         }
+        long clickTime = SystemClock.uptimeMillis();
 
         // 重新读取页面，确认识别码仍然相同并且已选中
         long deadline = SystemClock.uptimeMillis() + WEB_IDENTIFIER_SELECT_TIMEOUT;
@@ -563,7 +571,10 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
                 } else {
                     inputs = finder.findRemembered(page, createMemory());
                     if (inputs.isEmpty() || !match.nodesAfterOption.contains(inputs.get(0))) {
-                        inputs = withoutAvoided(page, finder.findAfterOption(match.nodesAfterOption));
+                        inputs = withoutAvoided(page, finder.findAfterOption(match.nodesNearOption));
+                        if (inputs.isEmpty()) {
+                            inputs = withoutAvoided(page, finder.findAfterOption(match.nodesAfterOption));
+                        }
                     }
                 }
                 String key = inputs.size() == 1 ? createMemory().getKey(page, inputs.get(0)) : null;
@@ -572,6 +583,11 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
                     addRecord(Result.FILLED);
                     return true;
                 }
+            }
+            if (match != null && !match.option.isChecked()
+                    && SystemClock.uptimeMillis() - clickTime > WEB_IDENTIFIER_CLICK_INTERVAL) {
+                match.option.getNodeInfo().performAction(AccessibilityNodeInfo.ACTION_CLICK);
+                clickTime = SystemClock.uptimeMillis();
             }
             if (SystemClock.uptimeMillis() > deadline) {
                 boolean selected = match != null && match.option.isChecked();
@@ -595,7 +611,13 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
         mPageSite = "";
         try {
             AccessibilityNodeInfo root = getRootInActiveWindow();
-            if (root != null && !isIgnoredPackage(root.getPackageName()) && collectPageNodes(root, nodes)) {
+            if (root != null && !isIgnoredPackage(root.getPackageName()) && root.refresh()) {
+                if (collectPageNodes(root, nodes, 0)) {
+                    mIncompleteReads = 0;
+                } else if (++mIncompleteReads < MAX_INCOMPLETE_READS) {
+                    return new ArrayList<>();
+                }
+                // 有广告或倒数的页面一直在变，多次都读不完整时，就用读到的部分
                 mPagePackage = root.getPackageName().toString();
                 if (!mPageSite.isEmpty()) {
                     mLastSite = mPageSite;
@@ -615,26 +637,25 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
     /**
      * 按页面顺序收集节点。逐个刷新节点，以免读到系统缓存的旧状态。
      *
-     * @return 读取期间页面发生变化则返回false
+     * @param nodeInfo 已刷新的节点
+     * @return 读取期间有元素消失则返回false
      */
-    private boolean collectPageNodes(AccessibilityNodeInfo nodeInfo, List<AccessibilityPageNode> nodes) {
-        if (!nodeInfo.refresh()) {
-            return false;
-        }
-        AccessibilityPageNode node = new AccessibilityPageNode(nodeInfo);
+    private boolean collectPageNodes(AccessibilityNodeInfo nodeInfo, List<AccessibilityPageNode> nodes, int depth) {
+        AccessibilityPageNode node = new AccessibilityPageNode(nodeInfo, depth);
         if (ADDRESS_BAR_IDS.contains(node.getViewId())) {
             // 地址栏不是页面内容，只用来区分网站
             mPageSite = getSite(nodeInfo.getText());
             return true;
         }
         nodes.add(node);
+        boolean complete = true;
         for (int i = 0; i < nodeInfo.getChildCount(); i++) {
             AccessibilityNodeInfo child = nodeInfo.getChild(i);
-            if (child != null && !collectPageNodes(child, nodes)) {
-                return false;
+            if (child != null) {
+                complete &= child.refresh() && collectPageNodes(child, nodes, depth + 1);
             }
         }
-        return true;
+        return complete;
     }
 
     private static String getSite(CharSequence address) {

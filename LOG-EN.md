@@ -1,4 +1,9 @@
 # Update Logs
+- 27.01.02 v1.10.2
+  1. Fix: since 1.9.0, the web identifier was not selected and the code was not filled on Chrome pages and their pop-up windows
+  2. Improve: wait up to 60 seconds for the page when there is a web identifier, and click the option again if it did not take effect
+  3. Fix: payment options of the shop page were taken for web identifiers, so it stopped before the verification window appeared
+  4. Improve: fill in pages whose content keeps changing
 - 27.01.01 v1.10.1
   1. Optimize: No alert when no verification page appears on the phone, e.g. the code is used on a computer. It is only logged in the fill history
   2. Change: A mismatched web identifier is still not filled, but no longer shows an alert
