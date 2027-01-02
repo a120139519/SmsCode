@@ -1,4 +1,8 @@
 # Update Logs
+- 27.01.02 v1.10.3
+  1. Fix: email codes made of letters only, or with lower-case letters, were not recognized
+  2. Fix: nothing was filled when a page had both a captcha and an email code box. The box named as the email (or SMS) code is now preferred
+  3. Improve: wait up to 60 seconds for the page after an email code, so you can open the mail first
 - 27.01.02 v1.10.2
   1. Fix: since 1.9.0, the web identifier was not selected and the code was not filled on Chrome pages and their pop-up windows
   2. Improve: wait up to 60 seconds for the page when there is a web identifier, and click the option again if it did not take effect

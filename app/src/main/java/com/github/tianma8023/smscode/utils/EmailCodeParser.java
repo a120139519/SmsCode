@@ -36,6 +36,20 @@ public class EmailCodeParser {
 
     private static final int MAX_DISTANCE = 80;
 
+    /** 关键字后面直接写明验证码，例如 "验证码为:"、"code is"、"验证码【" */
+    private static final Pattern DIRECT_CODE = Pattern.compile(
+            "^([\"”」』)）\\]】]?\\s*(?:(?:是|為|为|(?:is|IS)(?![A-Za-z]))\\s*[:：]?|[:：]|(?=[【「『\\[])))?"
+                    + "\\s*[\"“「『(（\\[【]?\\s*([A-Za-z0-9]{4,8})(?![A-Za-z0-9]|[@/_%.-][A-Za-z0-9])");
+
+    /** 句子还没结束，或后面才是真正的验证码，例如 "GitHub 123456" */
+    private static final Pattern AFTER_WORD = Pattern.compile("^\\s+(?:[a-z]|[0-9]{4,8}(?![0-9]))");
+    private static final Pattern AFTER_END = Pattern.compile("^(?:\\s*$|\\s*\\n|[\"”」』)）\\]】。，；,;])");
+
+    /** "Your code is INVALID" 这种句子里的词，不是验证码 */
+    private static final Pattern WORD = Pattern.compile(
+            "BELOW|ABOVE|HERE|READY|VALID|INVALID|EXPIRED|REQUIRED|ENCLOSED|ATTACHED|SECRET|PRIVATE|NEVER|ONLY|INSIDE"
+                    + "|SHOWN|SENT|YOUR|PLEASE|CODE|NULL");
+
     private EmailCodeParser() {
     }
 
@@ -45,6 +59,10 @@ public class EmailCodeParser {
     public static String parse(String content) {
         if (OTHER_KEYWORD.matcher(content).find()) {
             return "";
+        }
+        String direct = findDirectCode(content);
+        if (!direct.isEmpty()) {
+            return direct;
         }
         String best = "";
         int bestScore = Integer.MAX_VALUE;
@@ -67,6 +85,45 @@ public class EmailCodeParser {
             }
         }
         return best;
+    }
+
+    /**
+     * 寻找全是英文字母，或含有小写字母的验证码。它们看起来与一般单词相似，
+     * 所以只接受关键字后面直接写明的，而且不能像单词。
+     */
+    private static String findDirectCode(String content) {
+        Matcher keyword = KEYWORD.matcher(content);
+        while (keyword.find()) {
+            Matcher direct = DIRECT_CODE.matcher(content.substring(keyword.end()));
+            // 有的关键字本身已包含 "is" 或冒号
+            if (direct.find() && (direct.group(1) != null || keyword.group().matches("(?s).*(?:is|:)"))) {
+                String code = direct.group(2);
+                String after = content.substring(keyword.end() + direct.end(2));
+                if (isLetterCode(keyword.group(), code, after)) {
+                    return code;
+                }
+            }
+        }
+        return "";
+    }
+
+    private static boolean isLetterCode(String keyword, String code, String after) {
+        if (code.matches("[A-Z0-9]*[0-9][A-Z0-9]*") || code.matches("[0-9]+[a-z]+")
+                || AFTER_WORD.matcher(after).find()) {
+            return false; // 前者由一般规则处理，后者是 30mins 这种时间
+        }
+        if (code.matches(".*[0-9].*")) {
+            return true;
+        }
+        boolean chinese = keyword.matches(".*[^\\x00-\\x7F].*");
+        if (code.matches("[A-Z]+")) {
+            return !WORD.matcher(code).matches() && (chinese || keyword.matches(".*[a-z].*"));
+        }
+        if (code.matches(".+[A-Z].*")) {
+            return true;
+        }
+        // 只有小写字母或只有首字母大写，与单词没有区别，只接受中文信件里写在句尾的
+        return chinese && AFTER_END.matcher(after).find();
     }
 
     private static int distanceToKeyword(String content, int start, int end) {

@@ -56,6 +56,8 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
     private static final int POLL_INTERVAL = 1000;
     /** 两次读取之间至少相隔的时间，避免动画等连续变化时读得太频繁 */
     private static final int MIN_READ_INTERVAL = 100;
+    /** 用户常会先打开信件看一眼，再回到要填的页面 */
+    private static final int EMAIL_PAGE_TIMEOUT = 60000;
     /** 等待较久后降低读取页面的频率 */
     private static final int SLOW_READ_DELAY = 6000;
     private static final int SLOW_READ_INTERVAL = 300;
@@ -219,7 +221,7 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
         mLastSitePackage = "";
         mProfile = null;
         mFilledInput = null;
-        CodeInputFinder finder = new CodeInputFinder(SmsCodeUtils.getCodeKeywordsPattern(this), smsCode);
+        CodeInputFinder finder = new CodeInputFinder(SmsCodeUtils.getCodeKeywordsPattern(this), smsCode, fromEmail);
         setPageEventsEnabled(true);
         try {
             boolean success = webIdentifier == null
@@ -323,6 +325,7 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
         boolean prompted = false;
         int failedTimes = 0;
         String lastFound = null;
+        int timeout = mFromEmail ? EMAIL_PAGE_TIMEOUT : PAGE_TIMEOUT;
         boolean firstRead = true;
         boolean candidateFound = false;
         while (taskId == mLatestTaskId.get()) {
@@ -351,7 +354,7 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
             if (!inputs.isEmpty()) {
                 // 刚打开的页面可能还没载入完，连续两次找到相同的输入框才填
                 String found = page.indexOf(inputs.get(0)) + "/" + CodeInputFinder.editableNodes(page).size();
-                if (!firstRead && !found.equals(lastFound) && elapsed < PAGE_TIMEOUT) {
+                if (!firstRead && !found.equals(lastFound) && elapsed < timeout) {
                     lastFound = found;
                     sleep(MIN_READ_INTERVAL);
                     continue;
@@ -379,7 +382,7 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
                 prompted = true;
                 showToast(R.string.auto_input_choose_prompt);
             }
-            if (elapsed > PAGE_TIMEOUT) {
+            if (elapsed > timeout) {
                 XLog.i("No SMS code input box found");
                 if (candidateFound) {
                     addRecord(Result.NO_INPUT);

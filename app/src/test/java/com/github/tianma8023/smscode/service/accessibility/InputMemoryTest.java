@@ -20,7 +20,7 @@ import static org.junit.Assert.assertSame;
 public class InputMemoryTest {
 
     private final CodeInputFinder mFinder = new CodeInputFinder(
-            Pattern.compile(SmsCodeConst.VERIFICATION_KEYWORDS_REGEX), "654321");
+            Pattern.compile(SmsCodeConst.VERIFICATION_KEYWORDS_REGEX), "654321", false);
     private final Set<String> mSaved = new HashSet<>();
     private final Set<String> mAvoided = new HashSet<>();
 

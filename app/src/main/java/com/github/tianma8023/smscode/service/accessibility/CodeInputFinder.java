@@ -16,6 +16,15 @@ class CodeInputFinder {
                     + "|otp|one[-_ ]?time|passcode|verif\\w*[-_ ]?(?:code|number)"
                     + "|(?:sms|auth|security|login)[-_ ]?code", Pattern.CASE_INSENSITIVE);
 
+    private static final String CODE_WORD =
+            "(?:驗證|验证|認證|认证|校驗|校验|確認|确认|動態|动态|安全)(?:密碼|密码|代碼|代码|碼|码)"
+                    + "|[-_ ]?(?:verification|security|confirmation|auth(?:entication)?|login)?[-_ ]?(?:code|otp)";
+    /** 页面同时有图形验证码等几个验证码栏位时，写明来源的那一个才是要填的 */
+    private static final Pattern EMAIL_CODE_FIELD = Pattern.compile(
+            "(?:信件|郵件|邮件|電郵|电邮|信箱|郵箱|邮箱|e-?mail)(?:的|地址)?\\s*(?:" + CODE_WORD + ")", Pattern.CASE_INSENSITIVE);
+    private static final Pattern SMS_CODE_FIELD = Pattern.compile(
+            "(?:簡訊|短信|手機|手机|sms|phone|mobile)(?:的|號碼|号码)?\\s*(?:" + CODE_WORD + ")", Pattern.CASE_INSENSITIVE);
+
     /** 明确不是短信验证码的输入框 */
     private static final Pattern OTHER_FIELD = Pattern.compile(
             "圖形|图形|圖片|图片|captcha|安全碼|安全码|背面|末三碼|金額|金额|amount|(?<![a-z])pin(?![a-z])|cv[vc]|卡號|卡号|有效期"
@@ -36,13 +45,16 @@ class CodeInputFinder {
 
     private final Pattern mCodeKeywords;
     private final String mCode;
+    private final Pattern mSourceField;
 
     /**
      * @param codeKeywords 用户设置的验证码关键字
+     * @param fromEmail    验证码来自 Email，不是短信
      */
-    CodeInputFinder(Pattern codeKeywords, String code) {
+    CodeInputFinder(Pattern codeKeywords, String code, boolean fromEmail) {
         mCodeKeywords = codeKeywords;
         mCode = code;
+        mSourceField = fromEmail ? EMAIL_CODE_FIELD : SMS_CODE_FIELD;
     }
 
     /**
@@ -204,8 +216,20 @@ class CodeInputFinder {
     }
 
     private <T extends PageNode> List<T> findIdentified(List<T> nodes) {
-        // 1. 输入框自己的提示文字
+        // 0. 写明是信件或短信验证码的输入框
         List<T> matched = new ArrayList<>();
+        for (T node : editableNodes(nodes)) {
+            if ((mSourceField.matcher(node.getLabel()).find()
+                    || !isOtherText(node.getLabel()) && mSourceField.matcher(labelBefore(nodes, node)).find())
+                    && !node.getValue().contains("@") && !isTooShort(node) && !isInSplitRun(nodes, node)) {
+                matched.add(node);
+            }
+        }
+        if (matched.size() == 1) {
+            return matched;
+        }
+        matched.clear();
+        // 1. 输入框自己的提示文字
         for (T node : editableNodes(nodes)) {
             if (isCodeText(node.getLabel()) && !isTooShort(node)) {
                 matched.add(node);
