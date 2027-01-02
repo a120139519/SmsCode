@@ -20,11 +20,12 @@ import static org.junit.Assert.assertSame;
 public class InputMemoryTest {
 
     private final CodeInputFinder mFinder = new CodeInputFinder(
-            Pattern.compile(SmsCodeConst.VERIFICATION_KEYWORDS_REGEX), "654321");
+            Pattern.compile(SmsCodeConst.VERIFICATION_KEYWORDS_REGEX), "654321", false);
     private final Set<String> mSaved = new HashSet<>();
+    private final Set<String> mAvoided = new HashSet<>();
 
     private InputMemory memory(String packageName, String site) {
-        return new InputMemory(mSaved, packageName, site);
+        return new InputMemory(mSaved, mAvoided, packageName, site);
     }
 
     private void learn(TestNode... page) {
@@ -79,5 +80,32 @@ public class InputMemoryTest {
         assertNull(mFinder.findTyped(Arrays.asList(input().value("65432"))));
         TestNode ok = input().value("654321");
         assertSame(ok, mFinder.findTyped(Arrays.asList(text("X"), ok)));
+    }
+
+    @Test
+    public void findsCorrectionInAnotherInput() {
+        TestNode wrong = input("驗證碼").value("654321");
+        String filled = memory("app", "a.test").getKey(Arrays.asList(wrong), wrong);
+        TestNode right = input("交易代號").value("654-321");
+        InputMemory memory = memory("app", "a.test");
+        // 不论用户有没有清掉填错的内容
+        assertSame(right, mFinder.findCorrection(Arrays.asList(wrong, right), memory, filled));
+        assertSame(right, mFinder.findCorrection(Arrays.asList(input("驗證碼"), right), memory, filled));
+        assertNull(mFinder.findCorrection(Arrays.asList(wrong, input("交易代號")), memory, filled));
+        assertNull(mFinder.findCorrection(Arrays.asList(wrong, input("搜尋").value("654321")), memory, filled));
+
+        mAvoided.add(filled);
+        assertEquals(true, memory.isAvoided(Arrays.asList(wrong), wrong));
+        assertEquals(false, memory.isAvoided(Arrays.asList(wrong, right), right));
+    }
+
+    @Test
+    public void focusedOnlyIgnoresLabelledInput() {
+        TestNode tapped = input("代號").focused();
+        assertEquals(Collections.singletonList(tapped),
+                mFinder.findFocusedOnly(Arrays.asList(input("驗證碼"), tapped)));
+        assertEquals(Collections.emptyList(), mFinder.findFocusedOnly(Arrays.asList(input("驗證碼"), input("代號"))));
+        assertEquals(Collections.emptyList(),
+                mFinder.findFocusedOnly(Arrays.asList(input("代號").value("王小明").focused())));
     }
 }

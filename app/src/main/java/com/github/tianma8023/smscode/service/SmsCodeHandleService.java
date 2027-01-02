@@ -56,6 +56,9 @@ public class SmsCodeHandleService extends Service {
 
     public static final String EXTRA_KEY_SMS_MESSAGE_DATA = "key_sms_message_data";
 
+    /** 验证码已经从 Email 通知中解析出来，不是短信 */
+    public static final String EXTRA_KEY_FROM_EMAIL = "key_from_email";
+
     public static final String ACTION_STOP_HANDLE_SERVICE = BuildConfig.APPLICATION_ID + "action.STOP_HANDLE_SERVICE";
 
     private static final int MSG_COPY_TO_CLIPBOARD = 0;
@@ -123,7 +126,7 @@ public class SmsCodeHandleService extends Service {
         boolean success = false;
         if (intent != null && intent.hasExtra(EXTRA_KEY_SMS_MESSAGE_DATA)) {
             SmsMsg smsMsg = intent.getParcelableExtra(EXTRA_KEY_SMS_MESSAGE_DATA);
-            success = doWork(smsMsg);
+            success = doWork(smsMsg, intent.getBooleanExtra(EXTRA_KEY_FROM_EMAIL, false));
         }
         if (success) {
             waitForQuit(200);
@@ -133,7 +136,7 @@ public class SmsCodeHandleService extends Service {
         return START_NOT_STICKY;
     }
 
-    private boolean doWork(SmsMsg smsMsg) {
+    private boolean doWork(SmsMsg smsMsg, boolean fromEmail) {
         if (!SPUtils.isEnable(this)) {
             XLog.i("SmsCode disabled, exiting");
             return false;
@@ -147,7 +150,7 @@ public class SmsCodeHandleService extends Service {
             return false;
         }
         List<SmsCodeRule> rules = DBManager.get(this).queryAllSmsCodeRules();
-        String smsCode = SmsCodeUtils.parseSmsCode(this, rules, msgBody);
+        String smsCode = fromEmail ? smsMsg.getSmsCode() : SmsCodeUtils.parseSmsCode(this, rules, msgBody);
 
         if (TextUtils.isEmpty(smsCode)) { // Not SMS code msg.
             return false;
@@ -181,7 +184,8 @@ public class SmsCodeHandleService extends Service {
 
         // 是否自动输入
         if (autoInputEnabled) {
-            SmsCodeAutoInputService.start(smsCode, SmsRuleParser.parseWebIdentifier(rules, msgBody));
+            SmsCodeAutoInputService.start(this, smsCode,
+                    SmsRuleParser.parseWebIdentifier(rules, msgBody), fromEmail);
         }
 
         // 是否显示通知
@@ -194,6 +198,11 @@ public class SmsCodeHandleService extends Service {
         if (SPUtils.recordSmsCodeEnabled(this)) {
             Message recordMsg = workerHandler.obtainMessage(MSG_RECORD_SMS_MSG, smsMsg);
             workerHandler.sendMessage(recordMsg);
+        }
+
+        if (fromEmail) {
+            // 以下只适用于短信
+            return true;
         }
 
         // 是否删除验证码短信NotificationController
@@ -379,6 +388,12 @@ public class SmsCodeHandleService extends Service {
         String smsCode = smsMsg.getSmsCode();
         String title = TextUtils.isEmpty(company) ? smsMsg.getSender() : company;
         String content = getString(R.string.code_notification_content, smsCode);
+        // 在电脑上验证时，方便用户对照网页上的识别码
+        String identifier = SmsRuleParser.parseWebIdentifier(
+                DBManager.get(this).queryAllSmsCodeRules(), smsMsg.getBody());
+        if (!TextUtils.isEmpty(identifier)) {
+            content += getString(R.string.code_notification_identifier, identifier);
+        }
 
         int notificationId = smsMsg.hashCode();
 

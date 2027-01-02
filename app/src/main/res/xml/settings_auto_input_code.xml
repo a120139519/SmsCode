@@ -29,9 +29,15 @@
 
         <Preference
             android:icon="@drawable/ic_input"
-            android:key="@string/pref_remembered_inputs_entry"
-            android:title="@string/pref_remembered_inputs_title"
-            android:dependency="@string/pref_enable_auto_input_code"/>
+            android:key="@string/pref_fill_sites_entry"
+            android:title="@string/fill_sites_title"
+            android:summary="@string/fill_sites_summary"/>
+
+        <Preference
+            android:icon="@drawable/ic_records"
+            android:key="@string/pref_fill_records_entry"
+            android:title="@string/fill_records_title"
+            android:summary="@string/fill_records_summary"/>
 
         <SwitchPreference
             android:icon="@drawable/ic_clear"

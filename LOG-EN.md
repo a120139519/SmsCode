@@ -1,4 +1,30 @@
 # Update Logs
+- 27.01.02 v1.11.0
+  1. Improve: email codes are found by scoring the whole mail instead of fixed wordings. Japanese, Korean, Spanish and other languages are supported
+  2. Add: when not sure, a code is only filled if the page is waiting for an email code
+  3. Add: when a code is not recognized, type or paste it once and the way this sender writes codes is remembered
+  4. Fix: codes after words such as "account" were taken for amounts
+- 27.01.02 v1.10.3
+  1. Fix: email codes made of letters only, or with lower-case letters, were not recognized
+  2. Fix: nothing was filled when a page had both a captcha and an email code box. The box named as the email (or SMS) code is now preferred
+  3. Improve: wait up to 60 seconds for the page after an email code, so you can open the mail first
+- 27.01.02 v1.10.2
+  1. Fix: since 1.9.0, the web identifier was not selected and the code was not filled on Chrome pages and their pop-up windows
+  2. Improve: wait up to 60 seconds for the page when there is a web identifier, and click the option again if it did not take effect
+  3. Fix: payment options of the shop page were taken for web identifiers, so it stopped before the verification window appeared
+  4. Improve: fill in pages whose content keeps changing
+- 27.01.01 v1.10.1
+  1. Optimize: No alert when no verification page appears on the phone, e.g. the code is used on a computer. It is only logged in the fill history
+  2. Change: A mismatched web identifier is still not filled, but no longer shows an alert
+  3. Optimize: Show the web identifier in the code notification
+- 27.01.01 v1.10.0
+  1. New: Read codes from Gmail, Outlook and other email notifications
+  2. New: Fill history with the reason of each success or failure, without codes
+  3. New: Input boxes are remembered per site or app, which can be set to fill automatically, fill only the tapped box, or copy only
+  4. New: After a wrong fill, type the code into the right box and it will be used from then on
+  5. New: Support segmented codes such as 123-456
+  6. Fix: View ids were not requested, so browser addresses could not be read
+  7. Change: Input boxes remembered by 1.9.0 need to be typed once more
 - 27.01.01 v1.9.0
   1. New: Remember the input box chosen by the user
   2. New: Create a rule from a pasted SMS

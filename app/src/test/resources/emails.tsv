@@ -1,0 +1,264 @@
+# 虚构的信件。格式：结果<TAB>验证码<TAB>寄件人<TAB>内文，\n 表示换行
+# 结果：+ 有把握；? 没有把握，只在页面正好等着填 Email 验证码时使用；- 不是验证码
++	KpRtWz	範例入口網	請回填信件驗證碼\n您的信件驗證碼為:KpRtWz
++	KpRtWz	範例入口網	信件驗證碼通知\n親愛的使用者您好\n以下是您申請的驗證碼\nKpRtWz\n請於 10 分鐘內回到網頁輸入
++	xkqvbn	範例入口網	驗證信\n請在網頁輸入以下文字完成驗證\nxkqvbn\n本信件由系統自動寄出，請勿回覆
+?	QWZPLT	Example Games	Your account: Access from new computer\nHere is the code you need to login to your account:\nQWZPLT\nThis email was generated because of a login attempt
++	482913	範例銀行	交易通知\n本次一次性密碼 482913，請於 5 分鐘內輸入
++	482913	範例商店	歡迎加入會員\n請輸入 482913 以啟用您的帳號
++	482913	Example	482913\nUse this number to finish signing in. It expires in 10 minutes.
++	482913	Example	Confirm your email address\nEnter this in the app to continue: 482913
++	482913	Example	482913 is your Example code
++	482913	Example Team	Let's get you signed in\nEnter the following to verify it's you\n482 913\nDidn't request this? Ignore this email.
++	7391	Example	Your PIN to log in\n7391\nValid for 15 minutes
++	a7Kq9Z	Example	Verify your email\nCopy and paste this temporary login code:\na7Kq9Z\nIf you didn't try to login, you can safely ignore this email.
++	k3m9x2	Example	Finish signing up\nYour verification code is k3m9x2
++	K7Q-2MX	Example	Sign in to Example\nEnter this code in your open browser window: K7Q-2MX
++	RTYK-PLMN	Example	Your login code\nRTYK-PLMN\nThis code expires in 10 minutes
++	482913	サンプル	認証コードのお知らせ\n認証コード：482913\n有効期限は10分です
++	482913	サンプルサービス	【サンプル】ログイン確認\n以下の番号を入力してください。\n482913
++	482913	예시	이메일 인증\n인증번호는 482913 입니다. 10분 이내에 입력해 주세요.
++	482913	Ejemplo	Tu código de verificación\nTu código es 482913. Caduca en 10 minutos.
++	482913	Exemple	Votre code de vérification\nVoici votre code : 482913
++	482913	Beispiel	Ihr Bestätigungscode\nIhr Bestätigungscode lautet 482913
++	482913	Пример	Код подтверждения\nВаш код: 482913
++	482913	Example	Tu mã xác thực\nMã xác thực của bạn là 482913
++	4829137	範例雲端	單次代碼\n你的單次代碼\n我們收到了你對 Example 帳戶使用單次代碼的要求。\n你的單次代碼是：4829137
++	482913	範例雲端	帳戶安全性驗證\n請使用下列安全碼驗證您的帳戶 a**@example.com。\n安全碼：482913
++	482913	Example	Reset your password\nWe got a request to reset your password. Use the code below.\n482913
++	582913	範例網	會員驗證\n您的驗證碼：５８２９１３
++	482913	Example	Hi Sam, 482913 is your one-time passcode for order 20457781. Do not share it.
++	482913	範例購物	訂單 20457781 付款驗證\n請輸入驗證碼 482913 完成付款，金額 NT$1,290
++	482913	Example	Security alert\nSomeone is trying to sign in from IP 192.0.2.18 at 2027-01-02 10:33. If this is you, your code: 482913. Call 0800123456 for help.
++	MVRKTD	範例論壇	註冊確認\n您的註冊確認碼是「MVRKTD」，24 小時內有效
++	WqZsPn	範例系統	帳號啟用\n啟用序號 WqZsPn ，請至系統輸入
++	Hj8sLq2P	範例系統	忘記密碼\n您的臨時密碼為 Hj8sLq2P，登入後請立即修改
++	482913	Discussion Forum	[Forum] Confirm your new account\nIf prompted, enter the following digits: 482913
++	4 8 2 9 1 3	Example	Your verification code\n4 8 2 9 1 3\nExpires in 5 minutes
+-	-	範例商店	出貨通知\n您的訂單 KpRtWz 已出貨，訂單編號 12345678
+-	-	Example Air	Your booking is confirmed\nBooking reference KXPQRT. Flight EX482 departs 08:45.
+-	-	範例航空	訂位確認\n您的訂位代號為 KXPQRT，請於起飛前 2 小時報到
+-	-	Example Shop	Your order has shipped\nTracking number 1Z482913AB. Arriving Jan 5, 2027
+-	-	Example	New sign-in to your account\nWe noticed a new sign-in to your account from Chrome on Windows at 10:33. If this was you, no action needed.
+-	-	Example	Verify your email address\nClick the button below to verify your email address. This link expires in 24 hours.
+-	-	範例	請驗證您的電子郵件\n請點選下方連結完成驗證，連結將於 24 小時後失效
+-	-	範例銀行	帳單通知\n本期帳單金額 NT$48,291，繳款截止日 2027/01/20，末四碼 1234
+-	-	範例商店	新年優惠\n輸入折扣碼 SAVE2027 享 9 折，優惠至 1/31
+-	-	Example Store	20% OFF everything\nUse code NEWYEAR at checkout. Sign in to your account to see more.
+-	-	王小明	明天開會\n明天 1430 在 12345 會議室，記得帶報表
+-	-	GitHub	[example/repo] Fix login code validation (PR #482913)\nmerged commit a7f3b2c into main
+-	-	Example	Your verification code has expired\nRequest a new one in the app. Ticket 48291377
+-	-	Example	We never ask for your password or verification code\nRead our security tips for 2027 by PayPal and GitHub
+-	-	範例電信	電信帳單\n您的門號 0911000000 帳單已產生，用戶編號 20457781
+-	-	Example Events	Your ticket\nOrder 48291377. Show code at the entrance. Doors open 1900
+-	-	範例大學	選課通知\n課程代碼 CS4821 已開放選課，學號 B12345678
+-	-	Example News	Today: OpenAI, iPhone and the 2027 outlook\nSign in to read the full story
+-	-	Example Bank	Your statement is ready\nLog in to view your statement ending 4829. Security tip: never share your passcode.
+-	-	範例會員	密碼已變更\n您的密碼已於 2027/01/02 10:33 變更。若非本人操作請致電 0800123456
+-	-	Example	Password changed\nYour Example password was changed on January 2, 2027. Case ID 48291377
+-	-	LinkedIn	Sam, you have 12 new invitations\nConfirm your connection with Alex Chen at YouTube
+-	-	範例雲端	儲存空間快滿了\n您已使用 14.82 GB，共 15 GB。升級至 Google One
++	TnBxQr	範例市政府	電子郵件確認信\n感謝您使用線上申辦服務，您的驗證碼如下：TnBxQr，請返回申辦頁面填寫。
++	pLmZwK	範例報名系統	報名系統認證信\n認證碼 pLmZwK 將於 30 分鐘後失效
++	GHTRWS	範例學會	會員登入\n登入用的驗證文字：GHTRWS
++	vbnmkt	範例圖書館	借閱證申請\n請將這組英文字母 vbnmkt 填入申請頁面的信箱驗證欄位
++	730582	範例外送	730582 是你的登入碼\n請勿分享給任何人
++	730582	範例支付	付款確認\n您正在進行付款，OTP 730582，逾時請重新取得
++	730582	範例遊戲	帳號保護\n我們偵測到新裝置登入，若為本人請輸入 730582
++	9041	範例旅館	線上入住\n請以 9041 完成身分確認，有效時間 15 分鐘
++	D8VN4	範例論壇	請確認您的信箱\n確認代碼：\nD8VN4\n若您未註冊請忽略
++	730582	Sample App	Your sign-in code\nHi there,\n730582\nThis will only work for the next 20 minutes.
++	730582	Sample	Almost there!\nType 730582 in the app to confirm it's really you.
++	ZRTQPW	Sample Guard	New login\nYour login code: ZRTQPW. If this wasn't you, change your password.
++	BqTzRn	Sample	Email verification\nPlease enter the characters below to verify your email\nBqTzRn\nThanks, The Sample Team
++	m4x7qp	Sample	Magic code\nYour one-time login code is m4x7qp and is valid for 10 minutes
++	X9F-4KD	Sample Dev	Device activation\nYour device code is X9F-4KD
++	SVTK-BQPL	Sample	Sign in\nUse SVTK-BQPL to log in. Expires in 10 minutes.
++	730582	Sample Mail	Verify your recovery email\nTo verify this address, use 730582. We will never ask you for it.
++	730582	Sample	Your Sample code is 730-582\nDon't share it
++	73058241	Sample	Two-factor authentication\nToken: 73058241
++	730582	サンプル銀行	ワンタイムパスワード\nワンタイムパスワードは「730582」です。
++	730582	サンプル	確認コード 730582\nこのコードを入力して登録を完了してください
++	730582	샘플	로그인 인증 코드\n730582\n위 코드를 입력하세요
++	730582	Muestra	Inicia sesión\nIntroduce este código para iniciar sesión: 730582
++	730582	Amostra	Seu código de acesso\nUse o código 730582 para entrar
++	730582	Campione	Il tuo codice di verifica\nIl codice è 730582 e scade tra 10 minuti
++	730582	Voorbeeld	Je inlogcode\nJe code is 730582
++	730582	Örnek	Doğrulama kodunuz\nDoğrulama kodunuz: 730582
++	730582	Contoh	Kode verifikasi\nKode verifikasi Anda adalah 730582
++	730582	範例商城	【範例商城】手機號碼變更\n驗證碼730582，3分鐘內有效，客服電話 0223456789
++	730582	範例證券	電子簽署\n您的簽署密碼為730582(限用一次)，交易序號 20271122334
+-	-	範例物流	包裹到店通知\n取件代碼 730582 ，請於 1/8 前至門市取貨
+-	-	範例影城	訂票成功\n取票序號 TnBxQr，場次 2027/01/03 19:30，座位 H12
+-	-	範例政府	案件受理通知\n您的申請已受理，收件編號 A730582B，請保留此信
+-	-	範例餐廳	訂位確認\n1/5 18:30 四位，訂位編號 7305
+-	-	範例銀行	登入通知\n您已於 2027/01/02 10:20 登入網路銀行，IP 192.0.2.7
+-	-	範例雲端	安全性快訊\nWindows 裝置上有新的登入活動，請檢查您的帳戶
+-	-	範例課程	作業繳交提醒\nEMBA7305 課程作業請於 23:59 前上傳，登入後即可繳交
+-	-	範例健檢	報告已完成\n請登入會員查詢，預設密碼為您的生日
+-	-	範例電商	電子發票開立通知\n發票號碼 AB73058241，隨機碼 7305，金額 590 元
+-	-	Sample Travel	Hotel confirmation\nConfirmation number 73058241. Check-in from 1500. PIN not required.
+-	-	Sample Store	Receipt\nInvoice 730582 paid. Total $48.20. Sign in to download.
+-	-	Sample	Password reset\nReset your password by following this link: https://example.com/r/TnBxQr730582
+-	-	Sample Jobs	New jobs for you\nSenior JavaScript Developer, DevOps Engineer at SAMPLE. Sign in to apply
+-	-	Sample Repo	CI failed\nlogin-code tests failed at a7c9e1f. Run 73058241
+-	-	Sample Social	Alex commented on your post\nAlex: verify the numbers 7305 and 8241 please
+-	-	Sample Promo	Members save BIG\nEnter WINTER25 at checkout. Expires tonight!
+-	-	Sample Gift	You received a gift card\nYour gift card code is TNBX-QRPL. Redeem before 2028.
+-	-	Sample VPN	License\nYour license key: TNBXQ-73058-QRPLK
+-	-	Sample Bank	Security tips\nNever share your one-time passcode. Call 800-555-0100 if in doubt.
+-	-	Sample Calendar	Invitation: Login redesign\nZoom meeting ID 730 5824 1122, passcode 730582
++	GdLpYv	範例國稅服務	線上申請通知\n為確認信箱可正常收信，請於申請頁面填入 GdLpYv
++	xTqWrb	範例工會	會員信箱驗證\nxTqWrb 是您的驗證碼，請勿回覆此信
++	615047	範例交通	帳號綁定\n綁定驗證碼（615047）已送出，請於三分鐘內完成綁定。
++	615047	範例學習平台	忘記密碼\n重設密碼所需的六位數字：615047
++	NHGQ82	範例醫院	網路掛號認證\n認證代碼 : NHGQ82
++	615047	範例影音	登入影音平台\n615047\n在電視上輸入這組代碼即可登入
++	6150	範例共享單車	開通帳號\n您的開通碼是6150
++	615047	範例銀行	Example Bank 網路交易驗證\n您於 2027/01/02 10:33 消費 NT$3,280，交易驗證碼 615047，卡號末四碼 1234
++	LrTnPz	範例房屋	預約看屋 - 信箱確認\n請複製右方代碼以確認信箱：LrTnPz（大小寫需相符）
++	615047	範例政府	意見信箱驗證通知\n您好：感謝來信。為避免冒用，請輸入認證數字「615047」以送出意見。
++	615047	Testify	615047 – your Testify verification code
++	615047	Mockly	Mockly login verification\nWelcome back! Here's your code to log in:\n\n615047\n\nThis code can only be used once.
+?	HWRKQ	Mock Store	Sign in to your Mock account\nHWRKQ\nEnter it on the sign-in page within 5 minutes
++	dGwPz7	Mock Wiki	Confirm email change\nPlease enter dGwPz7 to confirm your new email address.
++	6F3K-9QWX	Mock CLI	Authorize your device\nYour user code: 6F3K-9QWX
++	61504738	Mock Tax	Secure message access\nYour access code for this session is 61504738
++	615047	Mock Chat	Mock Chat code: 615047. Don't share this code with others
++	615047	Mock Work	Join your team on Mock Work\nYour confirmation code is below. Enter it in your open browser window and we'll help you get signed in.\n615-047
++	615047	Mock	Se connecter à Mock\nSaisissez ce code pour vous connecter : 615047
++	615047	Mock	Anmeldung bei Mock\nDein Code: 615047. Er ist 10 Minuten gültig.
++	615047	モック	ログインのご確認\nセキュリティコードは615047です。第三者に教えないでください
++	615047	목업	본인확인 인증번호 [615047]를 입력해주세요
++	615047	Mock	รหัส OTP ของคุณคือ 615047
+-	-	範例郵局	掛號郵件招領\n郵件號碼 61504738 請攜帶證件領取，領取碼 6150
+-	-	範例健身	課程預約成功\n教練 KEVIN，課程 HWRKQ 班，櫃位 615047
+-	-	範例學校	帳號啟用完成\n您的帳號 s6150473 已啟用，歡迎登入
+-	-	範例票券	票券發送\n兌換碼 GDLPYV，登入會員即可使用
+-	-	範例人力	面試邀請\n請於 1/5 下午 2 點至 615047 號會議室，確認出席請回信
+-	-	範例雲端	登入嘗試已封鎖\n我們封鎖了來自 Chrome 的登入要求，請確認是否為您本人
+-	-	範例保險	保單 GD615047 已生效\n請登入會員專區下載電子保單
+-	-	範例論壇	有人回覆您\nxiaoming：請問 login 的密碼規則是什麼？
+-	-	Mock Airlines	Check in now\nYour confirmation code is HWRKQZ for flight MK615 to Tokyo.
+-	-	Mock Hotel	Door access\nRoom 615, wifi password guest6150
+-	-	Mock Store	Your return was approved\nRMA 615047. Sign in to track your refund of $61.50
+-	-	Mock Bank	Wire transfer confirmation\nTransaction 61504738 was completed on 01/02/2027
+-	-	Mock Newsletter	Security weekly: passkeys vs. passwords\nIssue 6150. How Microsoft and Google verify users
+-	-	Mock Auth	Your account was accessed\nNew login from Kaohsiung, Taiwan. Device: Pixel 9. Review activity
+-	-	Mock School	Zoom class link\nJoin with password 615047 at 9:00
+-	-	Mock Survey	Verify your details\nPlease review your address: 6150 Market Street, 94103
++	RvKtWm	範例地政	線上謄本申請\n系統已寄出信箱認證碼 RvKtWm 至您的信箱，輸入後請按下一步
++	cbxwrq	範例補助	補助申請 Email 確認\n確認用代碼：cbxwrq
++	ZHTVKD	範例電玩	新裝置登入確認\n請於登入畫面鍵入下列五至六碼英文：ZHTVKD
++	904718	範例記帳	904718\n這是您的登入驗證碼，10 分鐘後失效。
++	904718	範例團購	感謝註冊！您的註冊驗證碼是 904718 ，歡迎加入
++	904718	範例運動	手環配對\n請在手環 App 中輸入配對碼 904718
++	904718	範例會計	電子報稅\n【範例會計】動態密碼904718(5分鐘有效)，登入報稅系統使用，切勿告知他人
++	90471	範例投票	投票身分驗證\n您好，驗證用的數字是 90471
++	T9XK2M	範例雲	管理員登入\n二階段驗證 T9XK2M
++	904 718	範例翻譯	登录验证\n您正在登录，验证码 904 718，如非本人操作请忽略
++	904718	Sampler	Your single-use code\nHi test, We received your request for a single-use code to use with your account. Your single-use code is: 904718
++	904718	Sampler	Log in to Sampler\nWe received a login request. Enter the code 904718 on your device.
++	904718	Sampler	Action needed: verify your new device\nSomeone entered the correct password for your account. Verification PIN: 904718
++	WVTRX	Sampler	Here's your login code\nWVTRX
++	QmZkTv	Sampler	One more step\nTo finish creating your account, paste QmZkTv into the verification field.
++	904718	Sampler	[Sampler] Please verify your device\nHey test! A sign in attempt requires further verification. Device: Chrome on Linux\nVerification code: 904718
++	9047	Sampler	Ride with Sampler\nYour Sampler code is 9047. Never share this code.
++	4F7B9C	Sampler	Email change request\nSecurity token: 4F7B9C
++	90471825	Sampler	Backup access\nUse this number when asked: 90471825. It expires in one hour.
++	904718	Sampler	Payment authorization\nApprove your purchase of $24.10 at Mock Books with one-time password 904718
++	JRTWQH	Sampler	Verify it's you\nSomeone with your password is trying to sign in. If it's you, the code is JRTWQH
++	904718	サンプラー	メールアドレスの確認\n確認用の番号は 904718 です。30分以内に入力してください。
++	904718	샘플러	회원가입 이메일 인증\n아래 인증번호를 입력하세요 904718
++	904718	Muestrario	Verifica tu correo\nIngresa 904718 para verificar tu correo electrónico
++	904718	Musterfirma	Einmalpasswort\nIhr Einmalpasswort: 904718 (gültig für 5 Minuten)
++	904718	Mẫu	Đăng nhập\nMã OTP của bạn: 904718. Không chia sẻ mã này.
+-	-	範例圖書館	預約到館通知\n索書號 RVKTWM，請於 7 日內憑證取書
+-	-	範例銀行	信用卡消費通知\n您的卡片末四碼 9047 於 10:33 消費 904 元，授權碼 904718
+-	-	範例監理	驗車提醒\n車號 ABC-9047 應於 2027/02 前完成驗車
+-	-	範例科技	會議記錄\n專案代號 ZHTVKD 進度更新，請登入系統查看附件
+-	-	範例水電	繳費成功\n用戶號碼 90471825，感謝您使用線上登入繳費
+-	-	範例旅行社	行程確認\n團號 TPE0118A，領隊電話 0911000000，確認人數後回覆
+-	-	範例股務	電子投票通知\n請登入電子投票平台，證券代號 9047，投票期限至 2027/05/20
+-	-	範例電商	退款通知\n退款編號 RF904718，請登入會員查看
+-	-	範例抽獎	恭喜中獎\n輸入序號 GIFT-9047 登入領獎
+-	-	Sampler	Your subscription renews soon\nPlan: PRO-2027. Sign in to manage billing
+-	-	Sampler	Security notice\nWe've disabled password sign-in for app version 9047
+-	-	Sampler Repo	[sampler/auth] Issue #904: OTP input rejects codes\nSteps: type 904718 then submit
+-	-	Sampler	Terms update\nEffective February 1, 2027. Verify your preferences in settings
+-	-	Sampler Health	Appointment confirmed\nDr. Schwartz, Suite 9047, 14:30. Check in online
+-	-	Sampler Delivery	Your parcel is out for delivery\nGive the driver PIN 9047 at the door
+-	-	Sampler Bank	Did you make this purchase?\n$904.71 at MOCKMART. Reply YES or NO, or sign in
+-	-	Sampler Learn	Course enrolment\nYou're enrolled in HIST 2047. Log in to view syllabus
+-	-	Sampler Cloud	API key created\nKey ending in 4F7B was created for your account. Verify this was you
+-	-	Sampler HR	Payslip available\nEmployee no. 90471825. Login password is your birth date
++	YpKvDn	範例健保	行動客戶端裝置註冊\n本次裝置註冊的驗證序號為 YpKvDn
+?	hzqtwk	範例文化	場館預約系統\n為了確認您不是機器人，請把 hzqtwk 貼回預約頁面
++	268405	範例租車	會員手機綁定通知\n綁定碼：268405，若非本人操作請聯絡客服
++	268405	範例證件	線上換證\n身分核對碼 268405，15 分鐘內有效
+?	2684	範例美食	快速登入\n您的登入密語是 2684
++	268405	範例信託	Email 驗證\n請於驗證欄位輸入：268405
++	P7W3KX	範例社群	找回帳號\n救援代碼 P7W3KX 可協助您重新登入
++	268405	範例二手	賣家認證\n【範例二手】您申請賣家認證，簡碼 268405，請勿交給他人
++	268405	範例串流	電視登入\n打開 App 後輸入 268405 即可連結電視
++	ZVQMHT	範例研討會	報到系統\n登入碼 ZVQMHT\n請妥善保存
++	268405	Trialco	Welcome to Trialco!\nYour signup code: 268405
++	268405	Trialco	Trialco security code\nPlease use the following security code for the Trialco account te**t@example.com.\nSecurity code: 268405
+?	268405	Trialco	Finish setting up your account\n268405 is the code to confirm your email
++	XKWDPT	Trialco	Your temporary password\nXKWDPT\nYou'll be asked to change it after you sign in.
++	nRq8vZ	Trialco	Login link and code\nClick the link or enter nRq8vZ on the login screen
+?	268405	Trialco	Did you just try to log in?\nIf so, here is your number: 268405
++	268-405	Trialco	Trialco confirmation code: 268-405\nReady to get started?
+?	268405	Trialco	Unlock your account\nEnter 268405 to unlock. Code valid 10 min.
+?	HVKT-9RWX	Trialco	Pair a new device\nOn your TV, type HVKT-9RWX
++	26840517	Trialco	Secure sign-on\nOne time token for user test: 26840517
++	268405	トライアル	【トライアル】本人確認のお願い\n本人確認コードは 268405 です
+?	268405	Prueba	Confirma tu cuenta\nPara confirmar tu cuenta usa 268405
+?	268405	Essai	Vérification de votre adresse\n268405 est votre code de validation
+?	268405	Probe	Dein Login bei Probe\nVerwende 268405, um dich anzumelden
+-	-	範例百貨	會員點數到期提醒\n您有 2684 點將於 1/31 到期，登入會員即可兌換
+-	-	範例稅務	報稅完成通知\n您的申報已完成，申報流水號 YPKVDN2684
+-	-	範例戲院	場次異動\n原場次 1930 改為 2110，請登入確認
+-	-	範例物業	管理費繳費單\n繳費代碼 26840517，期限 1/15
+-	-	範例診所	看診提醒\n王醫師 1/6 上午 09:30，診間 2684，報到請出示健保卡
+-	-	範例求職	履歷已送出\n職缺代碼 HZQTWK，企業將於 7 日內回覆
+-	-	範例軟體	更新通知\n版本 26.84.05 已發佈，登入後自動更新
+-	-	範例銀行	定存到期通知\n存單 268405 號將到期，請登入網銀辦理續存
+-	-	Trialco	Your report is ready\nReport XKWDPT is ready. Sign in to view it
+-	-	Trialco	Trialco login from a new location\nWe saw a login from Berlin. Secure your account if this wasn't you
+-	-	Trialco	Your gift is waiting\nRedeem HVKT9RWX in store. Code valid until Jan 31
+-	-	Trialco	Team digest\n268405 page views, 2684 sign-ups this week
+-	-	Trialco	Password expires soon\nYour password expires in 7 days. Employee 26840517
+-	-	Trialco	Event registration\nYou're registered! Badge 2684. Show this email at check-in
+-	-	Trialco	Support request received\nWe've got your message about login codes. Request 268405
+-	-	Trialco	Warranty activated\nSerial HVKT9RWX26 is now registered to your account
++	DmXpRz	範例戶政	預約辦理確認\n請出示或填入本次申請的驗證字串 DmXpRz
++	531874	範例保養品	註冊會員送好禮\n完成註冊只差一步，請輸入 531874
++	531874	範例銀行	網銀裝置認證\n本次認證用交易密碼：531874，切勿提供給任何人
+?	kzfmpd	範例大專	校外信箱確認信\n確認字串 kzfmpd
+?	M2Q8XL	範例雲端硬碟	分享檔案存取\n開啟檔案需要的一次性通行碼 M2Q8XL
++	531874	範例支付	轉帳確認\n您的轉帳認證碼為【531874】，金額 5,318 元
++	5318	範例乘車	手機驗證\n範例乘車 5318 是你的啟用代碼
++	531874	範例影城	會員登入驗證\nHi，這次的登入碼來囉～ 531874 ～
++	531874	Sandboxer	531874 is your confirmation code for Sandboxer
++	TQXVB	Sandboxer	Sandboxer sign in code\nYou can sign in with this code: TQXVB
+?	531874	Sandboxer	Verify your identity\nWe need to make sure it's really you. 531874\nThis expires soon.
++	vTmKq3	Sandboxer	Guest checkout login\nYour temporary passcode: vTmKq3
++	53187426	Sandboxer	Approve sign-in request\nEnter the number shown to approve: 53187426
++	5318-7426	Sandboxer	Recovery\nYour recovery code is 5318-7426
+?	531874	Sandboxer	Heads up! New device\nIf you recognise this, punch in 531874 to let it through.
++	531874	Sandkasten	Zwei-Faktor-Code\n531874 ist Ihr Code für die Anmeldung
++	531874	サンドボックス	二段階認証\n531874 を入力してください
++	531874	샌드박스	비밀번호 재설정\n인증코드: 531874
+-	-	範例寵物	預約成功\n毛孩美容 1/8 15:30，預約碼 DMXPRZ
+-	-	範例瓦斯	度數回報\n用戶 53187426 請於登入後回報本期度數
+-	-	範例房仲	新物件通知\n坪數 53.18，總價 1,874 萬，登入看更多
+-	-	範例銀行	信用卡繳款成功\n您已繳款 NT$5,318，登入 App 查看明細
+-	-	範例雜誌	會員電子報 531 期\nAI 專題：ChatGPT、Gemini 與 Claude，登入閱讀
+-	-	範例快遞	派送通知\n配送單 TW53187426 預計今日送達
+-	-	Sandboxer	Payment received\nThanks! Transaction 53187426. Log in to see details
+-	-	Sandboxer	Your password was reset\nIf you didn't do this, contact us at +1 555 0100
+-	-	Sandboxer	Class reminder\nBIOL5318 starts at 0900. Sign in to the portal for slides
+-	-	Sandboxer	Invoice INV-531874\nDue Jan 30. Sign in to pay
+-	-	Sandboxer	Your login activity report\n14 logins in December 2026 from Windows and macOS
+-	-	Sandboxer	Seat assigned\nYour seat is 53A, boarding group 2, code DMXPRZ

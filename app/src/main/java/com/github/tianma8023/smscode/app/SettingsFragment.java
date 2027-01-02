@@ -75,6 +75,7 @@ import static com.github.tianma8023.smscode.constant.PrefConst.LISTEN_MODE;
 import static com.github.tianma8023.smscode.constant.PrefConst.MARK_AS_READ;
 import static com.github.tianma8023.smscode.constant.PrefConst.MAX_SMS_RECORDS_COUNT_DEFAULT;
 import static com.github.tianma8023.smscode.constant.PrefConst.RATING;
+import static com.github.tianma8023.smscode.constant.PrefConst.READ_EMAIL_CODE;
 import static com.github.tianma8023.smscode.constant.PrefConst.SMSCODE_TEST;
 import static com.github.tianma8023.smscode.constant.PrefConst.SOURCE_CODE;
 import static com.github.tianma8023.smscode.constant.PrefConst.VERBOSE_LOG_MODE;
@@ -140,6 +141,8 @@ public class SettingsFragment extends BasePreferenceFragment implements Preferen
 //            generalGroup.removePreference(copyToClipboardPref);
 //        }
 
+        findPreference(READ_EMAIL_CODE).setOnPreferenceChangeListener(this);
+
         findPreference(ENTRY_AUTO_INPUT_CODE).setOnPreferenceClickListener(this);
 
         Preference chooseThemePref = findPreference(PrefConst.CHOOSE_THEME);
@@ -203,6 +206,21 @@ public class SettingsFragment extends BasePreferenceFragment implements Preferen
         }
 
         onHandleArguments(getArguments());
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        // 开启后也可能在系统设置里关掉了使用权，或是系统隐藏了通知内容
+        int summary = R.string.pref_read_email_code_summary;
+        if (SPUtils.readEmailCodeEnabled(mActivity)) {
+            if (!SettingsUtils.checkNotificationListenerEnabled(mActivity)) {
+                summary = R.string.pref_read_email_code_no_access;
+            } else if (SPUtils.isEmailHidden(mActivity)) {
+                summary = R.string.pref_read_email_code_hidden;
+            }
+        }
+        findPreference(READ_EMAIL_CODE).setSummary(summary);
     }
 
     private void onHandleArguments(Bundle args) {
@@ -374,7 +392,12 @@ public class SettingsFragment extends BasePreferenceFragment implements Preferen
                 onExcludeFromRecentsSwitched((Boolean) newValue);
                 break;
             case BLOCK_NOTIFICATION:
-                onBlockNotificationSwitched((SwitchPreference) preference, (Boolean) newValue);
+                requestNotificationAccess((SwitchPreference) preference, (Boolean) newValue,
+                        R.string.notification_access_prompt_content);
+                break;
+            case READ_EMAIL_CODE:
+                requestNotificationAccess((SwitchPreference) preference, (Boolean) newValue,
+                        R.string.read_email_code_access_prompt);
                 break;
             default:
                 return false;
@@ -595,16 +618,17 @@ public class SettingsFragment extends BasePreferenceFragment implements Preferen
         preference.setSummary(summary);
     }
 
-    private void onBlockNotificationSwitched(final SwitchPreference switchPref, boolean on) {
+    private void requestNotificationAccess(final SwitchPreference switchPref, boolean on, int promptId) {
         if (!on)
             return;
         if (!SettingsUtils.checkNotificationListenerEnabled(mActivity)) {
             MaterialDialog dialog = new MaterialDialog.Builder(mActivity)
                     .title(R.string.permission_requirement)
-                    .content(R.string.notification_access_prompt_content)
+                    .content(promptId)
                     .positiveText(R.string.go_to_open)
                     .onPositive((dialog1, which) -> SettingsUtils.gotoNotificationListenerSettings(mActivity))
                     .negativeText(R.string.cancel)
+                    .onNegative((dialog1, which) -> switchPref.setChecked(false))
                     .cancelListener(dialog12 -> switchPref.setChecked(false))
                     .build();
             dialog.show();

@@ -7,9 +7,9 @@ import android.text.TextUtils;
 import com.afollestad.materialdialogs.MaterialDialog;
 import com.github.tianma8023.smscode.R;
 import com.github.tianma8023.smscode.app.base.BasePreferenceFragment;
+import com.github.tianma8023.smscode.app.history.FillHistoryActivity;
 import com.github.tianma8023.smscode.service.accessibility.SmsCodeAutoInputService;
 import com.github.tianma8023.smscode.utils.AccessibilityUtils;
-import com.github.tianma8023.smscode.utils.SPUtils;
 
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
@@ -24,8 +24,6 @@ public class AutoInputSettingsFragment extends BasePreferenceFragment implements
     private Context mContext;
 
     private Preference mAccessibilityPref;
-
-    private Preference mRememberedInputsPref;
 
     private String mFocusMode;
 
@@ -48,9 +46,12 @@ public class AutoInputSettingsFragment extends BasePreferenceFragment implements
             return true;
         });
 
-        mRememberedInputsPref = findPreference(getString(R.string.pref_remembered_inputs_entry));
-        mRememberedInputsPref.setOnPreferenceClickListener(preference -> {
-            showClearRememberedInputsDialog();
+        findPreference(getString(R.string.pref_fill_sites_entry)).setOnPreferenceClickListener(preference -> {
+            FillHistoryActivity.showSites(mContext);
+            return true;
+        });
+        findPreference(getString(R.string.pref_fill_records_entry)).setOnPreferenceClickListener(preference -> {
+            FillHistoryActivity.showRecords(mContext);
             return true;
         });
 
@@ -66,7 +67,6 @@ public class AutoInputSettingsFragment extends BasePreferenceFragment implements
         super.onResume();
         // 从系统设置返回时更新状态
         refreshAccessibilityPreference();
-        refreshRememberedInputsPreference();
     }
 
     @Override
@@ -89,28 +89,6 @@ public class AutoInputSettingsFragment extends BasePreferenceFragment implements
                 return false;
         }
         return true;
-    }
-
-    private void showClearRememberedInputsDialog() {
-        if (SPUtils.getRememberedInputs(mContext).isEmpty()) {
-            return;
-        }
-        new MaterialDialog.Builder(mContext)
-                .title(R.string.pref_remembered_inputs_title)
-                .content(R.string.clear_remembered_inputs_prompt)
-                .negativeText(R.string.cancel)
-                .positiveText(R.string.confirm)
-                .onPositive((dialog, which) -> {
-                    SPUtils.clearRememberedInputs(mContext);
-                    refreshRememberedInputsPreference();
-                })
-                .show();
-    }
-
-    private void refreshRememberedInputsPreference() {
-        int count = SPUtils.getRememberedInputs(mContext).size();
-        mRememberedInputsPref.setSummary(count == 0 ? getString(R.string.pref_remembered_inputs_none)
-                : getString(R.string.pref_remembered_inputs_summary, count));
     }
 
     private void showAccessibilityPrompt() {

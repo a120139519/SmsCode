@@ -21,8 +21,8 @@ android {
         minSdkVersion 21
         // 不要升到 37：Android 17 会让目标版本为 37 的应用延迟读到验证码短信
         targetSdkVersion 29
-        versionCode 28
-        versionName "1.9.0"
+        versionCode 33
+        versionName "1.11.0"
         resConfigs "en", "zh-rCN", "zh-rTW"
 //        archivesBaseName = "SmsCode-v$versionName-${releaseTime()}"
     }
