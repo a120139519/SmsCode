@@ -205,6 +205,8 @@ public class FillHistoryActivity extends BaseActivity {
                 return R.string.fill_result_identifier_not_selected;
             case SERVICE_OFF:
                 return R.string.fill_result_service_off;
+            case EMAIL_UNRECOGNIZED:
+                return R.string.fill_result_email_unrecognized;
             default:
                 return R.string.fill_result_email_hidden;
         }
@@ -230,6 +232,8 @@ public class FillHistoryActivity extends BaseActivity {
                 return R.string.fill_help_identifier;
             case SERVICE_OFF:
                 return R.string.fill_help_service_off;
+            case EMAIL_UNRECOGNIZED:
+                return R.string.fill_help_email_unrecognized;
             default:
                 return R.string.fill_help_email_hidden;
         }

@@ -322,6 +322,7 @@
     <string name="rule_generate_company_needed">請再填上「用來認出簡訊的文字」，例如銀行名稱</string>
     <string name="rule_generate_failed">沒辦法自動產生，請自己填寫「驗證碼前面的文字」</string>
     <string name="auto_input_corrected_prompt">已修正，下次會填入您剛才用的輸入框</string>
+    <string name="auto_input_email_learned_prompt">已記住這個寄件人的驗證碼寫法，下次會自動讀取</string>
     <string name="auto_input_copied_prompt">這個網站設為不填入，驗證碼已複製</string>
     <string name="clear_all">全部清除</string>
     <string name="fill_sites_title">網站與應用程式</string>
@@ -330,7 +331,7 @@
     <string name="fill_site_learned">已記住 %d 個輸入框</string>
     <string name="fill_site_settings">設定這個網站</string>
     <string name="fill_site_forget">刪除並忘記</string>
-    <string name="clear_fill_sites_prompt">清除後，記住的輸入框和各網站的設定都會刪除。</string>
+    <string name="clear_fill_sites_prompt">清除後，記住的輸入框、Email 寄件人的寫法和各網站的設定都會刪除。</string>
     <string name="fill_records_title">填入記錄</string>
     <string name="fill_records_summary">查看每次填入成功或失敗的原因，不含驗證碼</string>
     <string name="fill_records_empty">還沒有記錄。</string>
@@ -349,14 +350,16 @@
     <string name="fill_result_identifier_not_selected">未能選取網頁識別碼</string>
     <string name="fill_result_service_off">無障礙服務沒有開啟</string>
     <string name="fill_result_email_hidden">系統隱藏了 Email 通知內容</string>
+    <string name="fill_result_email_unrecognized">信裡可能有驗證碼，但沒認出來</string>
     <string name="fill_help_filled">如果填錯位置，請在 30 秒內把驗證碼輸入到正確的輸入框，之後就會改填那裡。</string>
     <string name="fill_help_learned">這個頁面需要記住的輸入框已經記住，下次會優先填入。</string>
     <string name="fill_help_copied">您把這個網站設為「不填入，只複製」。可以在網站設定裡改回自動。</string>
-    <string name="fill_help_no_page">收到驗證碼後的 30 秒內，這支手機沒有出現驗證頁面。如果您是在電腦或其他裝置上使用，這是正常的，不需要處理。</string>
+    <string name="fill_help_no_page">收到驗證碼後的一分鐘內，這支手機沒有出現驗證頁面。如果您是在電腦或其他裝置上使用，這是正常的，不需要處理。</string>
     <string name="fill_help_no_input">請自己輸入一次驗證碼，應用程式會記住那個輸入框。如果仍然失敗，可以把這個網站改為「只填我點選的輸入框」。</string>
     <string name="fill_help_identifier">為了安全，識別碼沒有確認相同並選取時，不會填入驗證碼。請先核對網頁真偽，再自行選取並輸入。</string>
     <string name="fill_help_service_off">請到系統的無障礙設定開啟本應用程式的服務。</string>
     <string name="fill_help_email_hidden">Android 15 以上會對一般應用程式隱藏含驗證碼的通知。\n\n可以試試：系統設定 &gt; 通知 &gt; 關閉「增強型通知」（有些手機在「進階設定」裡），再請對方重寄一次驗證碼。\n\n請留意：關閉後，其他有通知使用權的應用程式也可能讀到驗證碼，通知裡的建議回覆也會消失。</string>
+    <string name="fill_help_email_unrecognized">請把信裡的驗證碼自己輸入或貼上一次。應用程式會記住這個寄件人的寫法，下次會自動讀取。</string>
     <string name="pref_read_email_code_title">讀取 Email 驗證碼</string>
     <string name="pref_read_email_code_summary">從 Gmail、Outlook 等郵件通知取得驗證碼，只在手機上處理</string>
     <string name="pref_read_email_code_no_access">尚未授予通知使用權，請關閉後重新開啟這個選項</string>

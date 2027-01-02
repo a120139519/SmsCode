@@ -11,6 +11,7 @@ import android.text.TextUtils;
 
 import com.github.tianma8023.smscode.entity.FillRecord;
 import com.github.tianma8023.smscode.entity.SmsMsg;
+import com.github.tianma8023.smscode.service.accessibility.SmsCodeAutoInputService;
 import com.github.tianma8023.smscode.utils.EmailCodeParser;
 import com.github.tianma8023.smscode.utils.FillHistory;
 import com.github.tianma8023.smscode.utils.SPUtils;
@@ -116,8 +117,20 @@ public class NotificationMonitorService extends NotificationListenerService {
         }
         // 主旨有时只出现在其中一个
         String body = bigText.contains(text) ? bigText : text + "\n" + bigText;
-        String code = EmailCodeParser.parse(title + "\n" + body);
-        if (code.isEmpty() || !isNewEmail(sbn.getPackageName() + "\n" + code + "\n" + date)) {
+        String content = EmailCodeParser.normalize(title + "\n" + body);
+        String code = FillHistory.findEmailCode(this, title, content);
+        if (code.isEmpty()) {
+            EmailCodeParser.Result result = EmailCodeParser.find(title, content);
+            if (!result.certain) {
+                if ((result.codeSeen || result.related) && isNewEmail(sbn.getPackageName() + "\n" + title + "\n" + date)) {
+                    XLog.i("Email may contain a code");
+                    SmsCodeAutoInputService.watchEmail(this, title, content, result);
+                }
+                return;
+            }
+            code = result.code;
+        }
+        if (!isNewEmail(sbn.getPackageName() + "\n" + code + "\n" + date)) {
             return;
         }
         XLog.i("Email code found");

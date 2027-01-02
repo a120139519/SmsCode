@@ -324,6 +324,7 @@
     <string name="rule_generate_company_needed">Also fill in the text that identifies the SMS, such as the bank name</string>
     <string name="rule_generate_failed">Could not create a rule. Fill in the text before the code yourself</string>
     <string name="auto_input_corrected_prompt">Corrected. Next time the box you just used will be filled</string>
+    <string name="auto_input_email_learned_prompt">Remembered how this sender writes codes. They will be read automatically next time</string>
     <string name="auto_input_copied_prompt">This site is set to copy only. The code has been copied</string>
     <string name="clear_all">Clear all</string>
     <string name="fill_sites_title">Sites and apps</string>
@@ -332,7 +333,7 @@
     <string name="fill_site_learned">%d input boxes remembered</string>
     <string name="fill_site_settings">Site settings</string>
     <string name="fill_site_forget">Delete and forget</string>
-    <string name="clear_fill_sites_prompt">Remembered input boxes and all site settings will be deleted.</string>
+    <string name="clear_fill_sites_prompt">Remembered input boxes, email senders and all site settings will be deleted.</string>
     <string name="fill_records_title">Fill history</string>
     <string name="fill_records_summary">See why each fill succeeded or failed. Codes are not stored</string>
     <string name="fill_records_empty">Nothing yet.</string>
@@ -351,14 +352,16 @@
     <string name="fill_result_identifier_not_selected">The web identifier could not be selected</string>
     <string name="fill_result_service_off">Accessibility service is off</string>
     <string name="fill_result_email_hidden">Email notification hidden by the system</string>
+    <string name="fill_result_email_unrecognized">This email may contain a code, but it was not recognized</string>
     <string name="fill_help_filled">If the wrong box was filled, type the code into the right one within 30 seconds. That box will be used from then on.</string>
     <string name="fill_help_learned">Any box that had to be remembered on this page is now saved and will be used first next time.</string>
     <string name="fill_help_copied">This site is set to copy only. You can change it back in site settings.</string>
-    <string name="fill_help_no_page">No page that could be filled was seen within 30 seconds of the code arriving. This is normal if you used the code on a computer or another device.</string>
+    <string name="fill_help_no_page">No page that could be filled was seen within a minute of the code arriving. This is normal if you used the code on a computer or another device.</string>
     <string name="fill_help_no_input">Type the code once and the app will remember that box. If it still fails, set this site to fill only the box you tap.</string>
     <string name="fill_help_identifier">For safety, the code is not filled unless the identifier is confirmed and selected. Check that the page is genuine, then select and type it yourself.</string>
     <string name="fill_help_service_off">Turn on this app in the system accessibility settings.</string>
     <string name="fill_help_email_hidden">Android 15 and later hide notifications that contain codes from ordinary apps.\n\nYou can try: system Settings &gt; Notifications &gt; turn off Enhanced notifications (under Advanced settings on some phones), then request a new code.\n\nNote: other apps with notification access may then read codes too, and suggested replies will disappear.</string>
+    <string name="fill_help_email_unrecognized">Please type or paste the code from the email once while this app is running. It will remember how this sender writes codes, and read them automatically next time.</string>
     <string name="pref_read_email_code_title">Read codes from email</string>
     <string name="pref_read_email_code_summary">Get codes from Gmail, Outlook and other mail notifications, on this phone only</string>
     <string name="pref_read_email_code_no_access">Notification access is not granted. Turn this option off and on again</string>

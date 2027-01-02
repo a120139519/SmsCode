@@ -67,6 +67,7 @@ public interface PrefConst {
 
     String FILL_RECORDS = "pref_fill_records";
     String FILL_SITES = "pref_fill_sites";
+    String EMAIL_PATTERNS = "pref_email_patterns";
 
     String READ_EMAIL_CODE = "pref_read_email_code";
     boolean READ_EMAIL_CODE_DEFAULT = false;

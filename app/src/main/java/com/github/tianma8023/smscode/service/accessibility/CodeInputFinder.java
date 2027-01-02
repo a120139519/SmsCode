@@ -38,6 +38,10 @@ class CodeInputFinder {
                     + "|(?<![a-z])otp(?![a-z])|one[- ]?time|passcode|verif(?:y|ication)|(?:sms|security) code",
             Pattern.CASE_INSENSITIVE);
 
+    /** 页面要用户去收信 */
+    private static final Pattern EMAIL_PAGE = Pattern.compile(
+            "信箱|郵箱|邮箱|信件|郵件|邮件|電郵|电邮|e-?mail|inbox|メール|이메일|correo|courriel", Pattern.CASE_INSENSITIVE);
+
     private static final Pattern PHONE_FIELD = Pattern.compile(
             "手機|手机|電話|电话|門號|phone|mobile", Pattern.CASE_INSENSITIVE);
 
@@ -129,6 +133,56 @@ class CodeInputFinder {
             }
         }
         return result.size() == 1 ? result : Collections.<T>emptyList();
+    }
+
+    /**
+     * 不确定信里的 mCode 是不是验证码时，只接受正在等 Email 验证码的页面，而且输入框写明是验证码、还空着。
+     */
+    <T extends PageNode> List<T> findWaiting(List<T> nodes) {
+        if (isCodeShown(nodes) || !isVerifyPage(nodes)) {
+            return Collections.emptyList();
+        }
+        boolean emailPage = false;
+        for (T node : nodes) {
+            emailPage |= EMAIL_PAGE.matcher(node.getLabel()).find();
+        }
+        List<T> inputs = emailPage ? findIdentified(nodes) : Collections.<T>emptyList();
+        for (T node : inputs) {
+            if (!node.getValue().isEmpty() || SMS_CODE_FIELD.matcher(node.getLabel()).find()
+                    || SMS_CODE_FIELD.matcher(labelBefore(nodes, node)).find()) {
+                return Collections.emptyList();
+            }
+        }
+        return inputs;
+    }
+
+    /**
+     * 各个验证码输入框里已有的内容，用来得知用户自己输入了什么
+     */
+    <T extends PageNode> List<String> findTypedCodes(List<T> nodes) {
+        List<String> result = new ArrayList<>();
+        for (T node : editableNodes(nodes)) {
+            String value = node.getValue().replaceAll("[\\s-]", "");
+            if (value.matches("[A-Za-z0-9]{4,10}") && isCodeInput(nodes, node)) {
+                result.add(value);
+            }
+        }
+        return result;
+    }
+
+    <T extends PageNode> boolean hasCodeInput(List<T> nodes) {
+        for (T node : editableNodes(nodes)) {
+            if (isCodeInput(nodes, node)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** 文字或 id 写明是验证码输入框 */
+    private <T extends PageNode> boolean isCodeInput(List<T> nodes, T node) {
+        return !isOther(nodes, node)
+                && (isCodeText(node.getLabel()) || isCodeText(labelBefore(nodes, node)) || isCodeId(node));
     }
 
     /**

@@ -76,6 +76,28 @@ public class CodeInputFinderTest {
     }
 
     @Test
+    public void uncertainCodeNeedsPageWaitingForEmail() {
+        CodeInputFinder finder = new CodeInputFinder(
+                Pattern.compile(SmsCodeConst.VERIFICATION_KEYWORDS_REGEX), "KpRtWz", true);
+        TestNode code = input("驗證碼");
+        assertEquals(Collections.singletonList(code), finder.findWaiting(Arrays.asList(text("請到信箱收取驗證碼"), code)));
+        for (List<TestNode> page : Arrays.asList(
+                Arrays.asList(text("已傳送簡訊"), input("驗證碼")),
+                Arrays.asList(text("聯絡信箱"), input("簡訊驗證碼")),
+                Arrays.asList(text("請到信箱收取驗證碼"), input("驗證碼").value("123456")),
+                Arrays.asList(text("寫郵件"), input("主旨")))) {
+            assertEquals(Collections.emptyList(), finder.findWaiting(page));
+        }
+    }
+
+    @Test
+    public void readsTypedCodesOnlyFromCodeInputs() {
+        List<TestNode> page = Arrays.asList(input("姓名").value("Alice"), input("圖形驗證碼").value("ABCDEF"),
+                text("信件驗證碼"), input().value("KpRt-Wz"));
+        assertEquals(Collections.singletonList("KpRtWz"), mFinder.findTypedCodes(page));
+    }
+
+    @Test
     public void smsCodeFieldIsPreferredToCaptcha() {
         TestNode code = input("簡訊驗證碼");
         assertFound(code, input("驗證碼"), input("手機號碼"), button("取得驗證碼"), code, input("信件驗證碼"));

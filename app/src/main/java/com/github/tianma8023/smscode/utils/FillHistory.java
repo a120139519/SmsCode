@@ -4,6 +4,7 @@ import android.content.Context;
 import android.text.TextUtils;
 
 import com.github.tianma8023.smscode.constant.PrefConst;
+import com.github.tianma8023.smscode.entity.EmailPattern;
 import com.github.tianma8023.smscode.entity.FillRecord;
 import com.github.tianma8023.smscode.entity.SiteProfile;
 
@@ -18,6 +19,7 @@ public class FillHistory {
 
     private static final int MAX_RECORDS = 50;
     private static final int MAX_SITES = 100;
+    private static final int MAX_EMAIL_PATTERNS = 50;
 
     private FillHistory() {
     }
@@ -89,6 +91,35 @@ public class FillHistory {
 
     public static synchronized void clearSites(Context context) {
         PreferenceUtils.putString(context, PrefConst.FILL_SITES, "");
+        PreferenceUtils.putString(context, PrefConst.EMAIL_PATTERNS, "");
+    }
+
+    /**
+     * 用记住的写法寻找验证码
+     *
+     * @return 没有则为空字符串
+     */
+    public static synchronized String findEmailCode(Context context, String sender, String content) {
+        for (String line : load(context, PrefConst.EMAIL_PATTERNS)) {
+            EmailPattern pattern = EmailPattern.parse(line);
+            String code = pattern == null ? "" : pattern.findCode(sender, content);
+            if (!code.isEmpty()) {
+                return code;
+            }
+        }
+        return "";
+    }
+
+    public static synchronized void addEmailPattern(Context context, EmailPattern pattern) {
+        List<EmailPattern> patterns = new ArrayList<>();
+        patterns.add(pattern);
+        for (String line : load(context, PrefConst.EMAIL_PATTERNS)) {
+            EmailPattern saved = EmailPattern.parse(line);
+            if (saved != null && !saved.equals(pattern) && patterns.size() < MAX_EMAIL_PATTERNS) {
+                patterns.add(saved);
+            }
+        }
+        save(context, PrefConst.EMAIL_PATTERNS, patterns);
     }
 
     private static void remove(List<SiteProfile> sites, SiteProfile profile) {

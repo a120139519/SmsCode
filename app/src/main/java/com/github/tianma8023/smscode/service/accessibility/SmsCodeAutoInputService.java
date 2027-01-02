@@ -7,6 +7,7 @@ import android.content.Context;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.PowerManager;
 import android.os.SystemClock;
 import android.provider.Telephony;
 import android.text.TextUtils;
@@ -17,10 +18,12 @@ import android.widget.Toast;
 import com.github.tianma8023.smscode.R;
 import com.github.tianma8023.smscode.constant.NotificationConst;
 import com.github.tianma8023.smscode.constant.PrefConst;
+import com.github.tianma8023.smscode.entity.EmailPattern;
 import com.github.tianma8023.smscode.entity.FillRecord;
 import com.github.tianma8023.smscode.entity.FillRecord.Result;
 import com.github.tianma8023.smscode.entity.SiteProfile;
 import com.github.tianma8023.smscode.utils.ClipboardUtils;
+import com.github.tianma8023.smscode.utils.EmailCodeParser;
 import com.github.tianma8023.smscode.utils.FillHistory;
 import com.github.tianma8023.smscode.utils.SPUtils;
 import com.github.tianma8023.smscode.utils.SmsCodeUtils;
@@ -64,6 +67,8 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
     private static final int MAX_INCOMPLETE_READS = 3;
     /** 没有自动填入时，等待用户自己输入验证码的时间，用来记住正确的输入框 */
     private static final int LEARN_TIMEOUT = 120000;
+    /** 多半没有验证码的信，只看一下页面是否正在等验证码 */
+    private static final int UNLIKELY_EMAIL_TIMEOUT = 15000;
     /** 自动填入后，留意用户是否改填到其他输入框的时间 */
     private static final int CORRECTION_TIMEOUT = 30000;
 
@@ -96,6 +101,10 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
 
     /** 每收到一条新验证码就加一，使仍在等待页面的旧任务停止 */
     private final AtomicInteger mLatestTaskId = new AtomicInteger();
+    /** 还没结束的验证码任务。不含 watchEmail，它不能打断这些任务 */
+    private final AtomicInteger mCodeTasks = new AtomicInteger();
+    /** 验证码任务已不再尝试填入，只是留意用户自己输入 */
+    private volatile boolean mOnlyLearning;
 
     private final ExecutorService mExecutor = Executors.newSingleThreadExecutor();
 
@@ -138,7 +147,40 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
         int taskId = service.mLatestTaskId.incrementAndGet();
         service.wakeUp();
         try {
-            service.mExecutor.execute(() -> service.autoInputSmsCode(smsCode, webIdentifier, fromEmail, taskId));
+            service.mOnlyLearning = false;
+            service.mCodeTasks.incrementAndGet();
+            service.mExecutor.execute(() -> {
+                try {
+                    service.autoInputSmsCode(smsCode, webIdentifier, fromEmail, taskId);
+                } finally {
+                    service.mCodeTasks.decrementAndGet();
+                }
+            });
+        } catch (RejectedExecutionException e) {
+            XLog.i("Accessibility service is stopping");
+        }
+    }
+
+    /**
+     * 信里可能有验证码，但没有把握。只在页面正好等着填验证码时才填，
+     * 用户自己输入时则记住这个寄件人的写法。
+     *
+     * @param content 已统一字符格式的信件内容，只留在内存里
+     */
+    public static void watchEmail(Context context, String sender, String content, EmailCodeParser.Result result) {
+        SmsCodeAutoInputService service = sInstance;
+        PowerManager power = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
+        if (power != null && !power.isInteractive()) {
+            return; // 没有在看手机
+        }
+        if (service == null || !SPUtils.autoInputCodeEnabled(context) || service.mCodeTasks.get() > 0 && !service.mOnlyLearning) {
+            return;
+        }
+        int taskId = service.mLatestTaskId.incrementAndGet();
+        service.wakeUp();
+        try {
+            service.mExecutor.execute(() -> service.watchEmail(sender, content, result.code,
+                    result.related && result.codeSeen ? LEARN_TIMEOUT : UNLIKELY_EMAIL_TIMEOUT, taskId));
         } catch (RejectedExecutionException e) {
             XLog.i("Accessibility service is stopping");
         }
@@ -212,15 +254,19 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
         }
     }
 
-    private void autoInputSmsCode(String smsCode, String webIdentifier, boolean fromEmail, int taskId) {
-        if (taskId != mLatestTaskId.get()) {
-            return;
-        }
+    private void startTask(boolean fromEmail) {
         mFromEmail = fromEmail;
         mLastSite = "";
         mLastSitePackage = "";
         mProfile = null;
         mFilledInput = null;
+    }
+
+    private void autoInputSmsCode(String smsCode, String webIdentifier, boolean fromEmail, int taskId) {
+        if (taskId != mLatestTaskId.get()) {
+            return;
+        }
+        startTask(fromEmail);
         CodeInputFinder finder = new CodeInputFinder(SmsCodeUtils.getCodeKeywordsPattern(this), smsCode, fromEmail);
         setPageEventsEnabled(true);
         try {
@@ -242,12 +288,65 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
         }
     }
 
+    private void watchEmail(String sender, String content, String candidate, int timeout, int taskId) {
+        startTask(true);
+        CodeInputFinder finder = new CodeInputFinder(SmsCodeUtils.getCodeKeywordsPattern(this), candidate, true);
+        setPageEventsEnabled(true);
+        boolean filled = false;
+        boolean pageSeen = false;
+        String packageName = "";
+        String site = "";
+        try {
+            long deadline = SystemClock.uptimeMillis() + timeout;
+            long remaining;
+            while (taskId == mLatestTaskId.get() && (remaining = deadline - SystemClock.uptimeMillis()) > 0) {
+                List<AccessibilityPageNode> page = readPage();
+                if (finder.hasCodeInput(page)) {
+                    if (!pageSeen) {
+                        // 留时间让用户打开信件，再回来输入
+                        deadline = SystemClock.uptimeMillis() + LEARN_TIMEOUT;
+                    }
+                    pageSeen = true;
+                    packageName = mPagePackage;
+                    site = mPageSite;
+                }
+                for (String typed : finder.findTypedCodes(page)) {
+                    EmailPattern pattern = typed.equals(candidate) && filled ? null
+                            : EmailPattern.learn(sender, content, typed);
+                    if (pattern != null) {
+                        FillHistory.addEmailPattern(this, pattern);
+                        addRecord(filled ? Result.CORRECTED : Result.TYPED);
+                        XLog.i("Email pattern remembered");
+                        showToast(R.string.auto_input_email_learned_prompt);
+                        return;
+                    }
+                }
+                if (!filled && !candidate.isEmpty() && getProfile().action == SiteProfile.Action.AUTO) {
+                    List<AccessibilityPageNode> inputs = withoutAvoided(page, finder.findWaiting(page));
+                    if (!inputs.isEmpty() && fillCode(inputs, candidate)) {
+                        filled = true;
+                        addRecord(Result.FILLED);
+                        XLog.i("Auto input succeed");
+                    }
+                }
+                waitForPageChange((int) remaining, SLOW_READ_DELAY + 1);
+            }
+            // 没有打开验证页面时，多半只是无关的信
+            if (pageSeen && !filled && taskId == mLatestTaskId.get()) {
+                addRecord(Result.EMAIL_UNRECOGNIZED, packageName, site);
+            }
+        } finally {
+            setPageEventsEnabled(false);
+        }
+    }
+
     /**
      * 自动填入后，用户又把验证码输入到另一个输入框时，改为记住那一个，以后不再填错
      */
     private void watchForCorrection(CodeInputFinder finder, String filledInput, int taskId) {
         String packageName = mPagePackage;
         String site = mPageSite;
+        mOnlyLearning = taskId == mLatestTaskId.get();
         long start = SystemClock.uptimeMillis();
         boolean firstRead = true;
         long elapsed;
@@ -430,6 +529,7 @@ public class SmsCodeAutoInputService extends BaseAccessibilityService {
 
     private boolean waitForTyping(CodeInputFinder finder, int taskId) {
         long deadline = SystemClock.uptimeMillis() + LEARN_TIMEOUT;
+        mOnlyLearning = taskId == mLatestTaskId.get();
         while (taskId == mLatestTaskId.get() && SystemClock.uptimeMillis() < deadline) {
             if (learnFromTyping(finder, readPage())) {
                 return true;

@@ -1,4 +1,9 @@
 # Update Logs
+- 27.01.02 v1.11.0
+  1. Improve: email codes are found by scoring the whole mail instead of fixed wordings. Japanese, Korean, Spanish and other languages are supported
+  2. Add: when not sure, a code is only filled if the page is waiting for an email code
+  3. Add: when a code is not recognized, type or paste it once and the way this sender writes codes is remembered
+  4. Fix: codes after words such as "account" were taken for amounts
 - 27.01.02 v1.10.3
   1. Fix: email codes made of letters only, or with lower-case letters, were not recognized
   2. Fix: nothing was filled when a page had both a captcha and an email code box. The box named as the email (or SMS) code is now preferred
